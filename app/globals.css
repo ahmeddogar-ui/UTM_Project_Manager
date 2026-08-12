@@ -1,0 +1,919 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --page-bg: #ffffff;
+  --sidebar-bg: #f7f7f7;
+  --border: #e5e7eb;
+  --border-light: #f3f4f6;
+  --text-primary: #111827;
+  --text-secondary: #374151;
+  --text-muted: #9ca3af;
+  --text-placeholder: #d1d5db;
+
+  --priority-high: #ef4444;
+  --priority-medium: #f97316;
+  --priority-low: #9ca3af;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    background-color: var(--page-bg);
+    color: var(--text-primary);
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+@layer utilities {
+  /* ── Status badges ── */
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .status-not-started {
+    background-color: #f3f4f6;
+    color: #374151;
+  }
+  .status-in-progress {
+    background-color: #fff7ed;
+    color: #c2410c;
+  }
+  .status-done {
+    background-color: #f0fdf4;
+    color: #166534;
+  }
+  .status-blocked {
+    background-color: #fef2f2;
+    color: #991b1b;
+  }
+  .status-na {
+    background-color: #f9fafb;
+    color: #9ca3af;
+    border: 1px solid #e5e7eb;
+  }
+
+  /* ── Buttons ── */
+  .btn-primary {
+    background-color: #111827;
+    color: #ffffff;
+    font-weight: 500;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 13px;
+    transition: background-color 0.15s;
+    white-space: nowrap;
+  }
+  .btn-primary:hover {
+    background-color: #1f2937;
+  }
+
+  .btn-secondary {
+    background-color: #ffffff;
+    color: #374151;
+    font-weight: 500;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 13px;
+    transition: background-color 0.15s;
+    white-space: nowrap;
+  }
+  .btn-secondary:hover {
+    background-color: #f9fafb;
+  }
+
+  .btn-icon {
+    background-color: transparent;
+    color: #9ca3af;
+    border-radius: 5px;
+    padding: 4px;
+    transition: all 0.1s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .btn-icon:hover {
+    background-color: #f3f4f6;
+    color: #374151;
+  }
+
+  /* ── Sidebar ── */
+  .sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 8px;
+    font-size: 13px;
+    font-weight: 400;
+    color: #374151;
+    border-radius: 6px;
+    transition: background-color 0.1s;
+    position: relative;
+    cursor: pointer;
+    line-height: 1.4;
+  }
+  .sidebar-link:hover {
+    background-color: #efefef;
+    color: #111827;
+  }
+  .sidebar-link.active {
+    background-color: #e5e5e5;
+    color: #111827;
+    font-weight: 500;
+  }
+
+  /* ── Tables ── */
+  .table-header {
+    font-size: 11px;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #9ca3af;
+  }
+
+  .table-cell {
+    font-size: 13px;
+    color: #111827;
+    font-weight: 400;
+  }
+
+  .table-row {
+    border-bottom: 1px solid #f3f4f6;
+    transition: background-color 0.08s;
+  }
+
+  .table-row:hover {
+    background-color: #fafafa;
+  }
+
+  /* ── Drawer ── */
+  .drawer-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.15);
+    z-index: 40;
+  }
+
+  .drawer-content {
+    position: fixed;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 380px;
+    background-color: #ffffff;
+    z-index: 50;
+    border-left: 1px solid #e5e7eb;
+    box-shadow: -4px 0 16px rgba(0, 0, 0, 0.06);
+    animation: slideIn 0.18s ease-out;
+  }
+
+  @keyframes slideIn {
+    from { transform: translateX(100%); }
+    to   { transform: translateX(0); }
+  }
+
+  /* ── Misc ── */
+  .overdue {
+    color: #dc2626;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Calendar page
+   ───────────────────────────────────────────────────────────────────────────
+   The hard UX problem on this page is not layout, it is TIME. A subscribed
+   calendar does not appear in Google for several hours, and users read that
+   silence as "broken". So the delay is expressed structurally -- as step 2 of
+   a three-step timeline -- and repeated at every state change, rather than
+   being written once in small grey text that nobody reads.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.cal-card {
+  background-color: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+
+.cal-card-pad {
+  padding: 24px;
+}
+
+@media (min-width: 640px) {
+  .cal-card-pad {
+    padding: 32px;
+  }
+}
+
+/* ── Status pill ── */
+.cal-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.cal-pill-idle {
+  background-color: #f9fafb;
+  color: #4b5563;
+  border-color: #e5e7eb;
+}
+.cal-pill-pending {
+  background-color: #fffbeb;
+  color: #92400e;
+  border-color: #fde68a;
+}
+.cal-pill-synced {
+  background-color: #f0fdf4;
+  color: #166534;
+  border-color: #bbf7d0;
+}
+
+.cal-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.cal-dot-idle {
+  background-color: #9ca3af;
+}
+.cal-dot-synced {
+  background-color: #16a34a;
+}
+.cal-dot-pending {
+  background-color: #d97706;
+  animation: cal-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes cal-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.5);
+  }
+  50% {
+    opacity: 0.75;
+    box-shadow: 0 0 0 4px rgba(217, 119, 6, 0);
+  }
+}
+
+/* ── Three-step timeline ── */
+.cal-steps {
+  display: grid;
+  gap: 0;
+}
+
+.cal-step {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 14px;
+  position: relative;
+  padding-bottom: 24px;
+}
+.cal-step:last-child {
+  padding-bottom: 0;
+}
+
+/* Connector line between markers. Sits behind the marker, stops at the last. */
+.cal-step:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: 28px;
+  bottom: 4px;
+  width: 2px;
+  background-color: var(--border);
+  border-radius: 2px;
+}
+.cal-step-done:not(:last-child)::before {
+  background-color: #86efac;
+}
+
+.cal-step-marker {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1.5px solid var(--border);
+  background-color: #ffffff;
+  color: var(--text-muted);
+  z-index: 1;
+  transition: all 0.2s ease;
+}
+.cal-step-done .cal-step-marker {
+  background-color: #16a34a;
+  border-color: #16a34a;
+  color: #ffffff;
+}
+.cal-step-current .cal-step-marker {
+  background-color: #fffbeb;
+  border-color: #d97706;
+  color: #92400e;
+}
+
+.cal-step-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-height: 28px;
+}
+.cal-step-upcoming .cal-step-title {
+  color: var(--text-muted);
+}
+.cal-step-body {
+  font-size: 12.5px;
+  color: #6b7280;
+  line-height: 1.55;
+  margin-top: 3px;
+}
+
+/* The whole point of the page: this badge is why nobody should panic. */
+.cal-step-eta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  background-color: #fffbeb;
+  color: #92400e;
+  border: 1px solid #fde68a;
+  letter-spacing: 0.01em;
+}
+
+/* ── Callout ── */
+.cal-callout {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 10px;
+  border: 1px solid;
+}
+.cal-callout-amber {
+  background-color: #fffbeb;
+  border-color: #fde68a;
+}
+.cal-callout-slate {
+  background-color: #f9fafb;
+  border-color: var(--border);
+}
+.cal-callout-red {
+  background-color: #fef2f2;
+  border-color: #fecaca;
+}
+
+/* ── Buttons: focus + press states the base kit lacks ── */
+.cal-btn-lg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  transition:
+    background-color 0.16s ease,
+    transform 0.12s ease,
+    box-shadow 0.16s ease;
+}
+.cal-btn-lg:active {
+  transform: translateY(0.5px);
+}
+
+.cal-btn-primary {
+  background-color: #111827;
+  color: #ffffff;
+  box-shadow:
+    0 1px 2px rgba(16, 24, 40, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.cal-btn-primary:hover {
+  background-color: #1f2937;
+  box-shadow: 0 2px 6px rgba(16, 24, 40, 0.16);
+}
+
+.cal-focus:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* Respect users who asked the OS for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .cal-dot-pending {
+    animation: none;
+  }
+  .cal-btn-lg,
+  .cal-step-marker {
+    transition: none;
+  }
+  .cal-btn-lg:active {
+    transform: none;
+  }
+}
+
+/* ── Global typography ── */
+.page-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: #111827;
+  letter-spacing: -0.02em;
+}
+
+.page-subtitle {
+  font-size: 13px;
+  color: #9ca3af;
+  margin-top: 2px;
+}
+
+.section-label {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #9ca3af;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   My Work — the task list.
+
+   Written to one rule: nothing on a row competes with the title. Every border
+   is 1px of #f3f4f6, every hover is a background shift rather than an outline,
+   and controls (grip, tick) stay at low contrast until the pointer is on the
+   row that owns them. The old page put a type badge, a priority tag, a status
+   pill and a date column on every line; none of that is here.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.mw-page {
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+.mw-list {
+  max-width: 42rem;
+}
+
+.mw-hint {
+  color: #d1d5db;
+}
+.mw-hint kbd {
+  font-family: inherit;
+  font-size: 11px;
+  padding: 0 4px;
+  border: 1px solid #e5e7eb;
+  border-radius: 3px;
+  color: #9ca3af;
+}
+
+/* ── Sections ── */
+
+.mw-section + .mw-section {
+  margin-top: 26px;
+}
+
+.mw-section-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 0 6px 2px;
+}
+
+.mw-section-title,
+.mw-section-title-link {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #9ca3af;
+}
+
+.mw-section-title-link:hover {
+  color: #3b82f6;
+}
+
+.mw-count {
+  font-size: 11px;
+  color: #d1d5db;
+}
+
+.mw-empty {
+  font-size: 13px;
+  color: #9ca3af;
+  padding: 28px 2px;
+}
+
+.mw-note {
+  font-size: 11px;
+  color: #9ca3af;
+  max-width: 180px;
+  line-height: 1.4;
+}
+
+/* ── Rows ──
+   The four-column grid is shared with the composer below, so the caret you
+   type into sits exactly where the title you are about to create will. */
+
+.mw-row,
+.mw-composer,
+.mw-add-row {
+  display: grid;
+  grid-template-columns: 16px 20px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 8px 6px 0;
+  border-bottom: 1px solid #f3f4f6;
+  text-align: left;
+  background: transparent;
+  transition: background-color 140ms ease;
+}
+
+.mw-row {
+  cursor: pointer;
+}
+
+.mw-row:hover,
+.mw-row-selected {
+  background-color: #fafafa;
+}
+
+.mw-row:focus-visible {
+  outline: 2px solid #bfdbfe;
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
+.mw-row-dragging {
+  background-color: #ffffff;
+  border-bottom-color: transparent;
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+}
+
+.mw-grip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #d1d5db;
+  opacity: 0;
+  cursor: grab;
+  transition: opacity 140ms ease;
+}
+
+.mw-row:hover .mw-grip {
+  opacity: 1;
+}
+
+.mw-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid #c3c8cf;
+  border-radius: 50%;
+  color: transparent;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.mw-check:hover {
+  border-color: #3b82f6;
+  color: #c3c8cf;
+}
+
+.mw-check-done {
+  background-color: #3b82f6;
+  border-color: #3b82f6;
+  color: #ffffff;
+}
+
+.mw-title {
+  font-size: 13.5px;
+  color: #111827;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 200ms ease;
+}
+
+.mw-row-done .mw-title {
+  color: #9ca3af;
+  text-decoration: line-through;
+}
+
+.mw-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mw-chip {
+  font-size: 11px;
+  color: #6b7280;
+  padding: 1px 7px;
+  border: 1px solid #f3f4f6;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.mw-chip-overdue {
+  color: #dc2626;
+  border-color: #fee2e2;
+  background-color: #fef2f2;
+}
+
+.mw-chip-parent {
+  color: #9ca3af;
+}
+
+/* ── Composer ── */
+
+.mw-composer-input {
+  font-size: 13.5px;
+  color: #111827;
+  border: none;
+  outline: none;
+  background: transparent;
+  width: 100%;
+}
+
+.mw-composer-input::placeholder {
+  color: #c3c8cf;
+}
+
+.mw-add-row {
+  color: #9ca3af;
+  font-size: 13.5px;
+  grid-template-columns: 16px 20px 1fr auto;
+  border-bottom: 1px solid transparent;
+}
+
+.mw-add-row span {
+  grid-column: 3;
+}
+
+.mw-add-row svg {
+  grid-column: 2;
+}
+
+.mw-add-row:hover {
+  color: #374151;
+}
+
+.mw-drop {
+  min-height: 2px;
+}
+
+.mw-drop-over {
+  background-color: #f8fafc;
+  border-radius: 6px;
+}
+
+/* ── Completed group ── */
+
+.mw-completed-head {
+  width: 100%;
+  cursor: pointer;
+}
+
+.mw-caret {
+  color: #9ca3af;
+  transition: transform 160ms ease;
+}
+
+.mw-caret-open {
+  transform: rotate(90deg);
+}
+
+/* ── Chrome ── */
+
+.mw-chrome-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  font-size: 13px;
+  color: #374151;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  transition: background-color 140ms ease;
+}
+
+.mw-chrome-btn:hover {
+  background-color: #f9fafb;
+}
+
+.mw-filter-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  font-size: 10px;
+  color: #ffffff;
+  background-color: #3b82f6;
+  border-radius: 999px;
+}
+
+.mw-popover {
+  position: absolute;
+  right: 0;
+  z-index: 50;
+  margin-top: 4px;
+  width: 260px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.mw-popover-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mw-checkline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #374151;
+}
+
+.mw-quiet-btn {
+  font-size: 12px;
+  color: #6b7280;
+  align-self: flex-start;
+}
+
+.mw-quiet-btn:hover {
+  color: #111827;
+}
+
+.mw-danger-btn {
+  font-size: 12px;
+  font-weight: 500;
+  color: #ffffff;
+  background-color: #dc2626;
+  padding: 3px 10px;
+  border-radius: 5px;
+}
+
+/* ── Detail drawer ── */
+
+.mw-drawer-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background-color: rgba(17, 24, 39, 0.12);
+  animation: mw-fade-in 140ms ease;
+}
+
+.mw-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 61;
+  width: 380px;
+  max-width: 100vw;
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+  border-left: 1px solid #e5e7eb;
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.06);
+  animation: mw-slide-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes mw-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes mw-slide-in {
+  from { transform: translateX(16px); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mw-drawer,
+  .mw-drawer-scrim {
+    animation: none;
+  }
+  .mw-row,
+  .mw-check,
+  .mw-title,
+  .mw-grip,
+  .mw-caret {
+    transition: none;
+  }
+}
+
+.mw-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.mw-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mw-drawer-title {
+  font-size: 15px;
+  font-weight: 500;
+  color: #111827;
+  line-height: 1.4;
+  border: none;
+  outline: none;
+  resize: none;
+  padding: 4px 0 10px;
+  background: transparent;
+}
+
+.mw-field {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid #f3f4f6;
+}
+
+.mw-field-icon {
+  color: #9ca3af;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.mw-field-input {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: #374151;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+}
+
+.mw-field-input::placeholder {
+  color: #c3c8cf;
+}
+
+.mw-open-parent {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: #3b82f6;
+}
+
+.mw-open-parent:hover {
+  text-decoration: underline;
+}
