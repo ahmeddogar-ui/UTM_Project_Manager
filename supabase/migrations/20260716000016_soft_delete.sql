@@ -735,6 +735,10 @@ $$;
 -- Unscheduled first so the migration is safe to re-run: cron.schedule with an
 -- existing name behaves differently across pg_cron versions (replace on newer,
 -- error on older), and an error here would roll back the whole migration.
+-- pg_cron is enabled from the dashboard on the hosted project; this makes the
+-- migration self-sufficient on a fresh database. A no-op where it already exists.
+create extension if not exists pg_cron;
+
 do $$
 begin
   perform cron.unschedule('purge-expired-deletions');
