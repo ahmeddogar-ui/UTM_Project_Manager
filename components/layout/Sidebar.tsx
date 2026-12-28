@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { useApp, isOrgMemberRole } from '@/lib/store';
 import { PushSubscribeButton } from '@/components/shared/PushSubscribeButton';
+import { IS_DEMO } from '@/lib/demo';
 import {
   ChevronDown,
   Trash2,
@@ -246,13 +247,17 @@ export function Sidebar() {
             app — middleware forwards it to Raahim's separate deployment — but
             that is invisible from here, which is the point: the URL is the
             contract, not the code behind it. See docs/MARKETING_MOUNT.md. */}
-        <div className="h-px my-2" style={{ backgroundColor: '#e5e7eb' }} />
-        <div className="space-y-px">
-          <Link href="/marketing" className="sidebar-link">
-            <Megaphone className="w-3.5 h-3.5 flex-shrink-0" style={{ color: '#6b7280' }} />
-            <span>Marketing Requests</span>
-          </Link>
-        </div>
+        {!IS_DEMO && (
+          <>
+            <div className="h-px my-2" style={{ backgroundColor: '#e5e7eb' }} />
+            <div className="space-y-px">
+              <Link href="/marketing" className="sidebar-link">
+                <Megaphone className="w-3.5 h-3.5 flex-shrink-0" style={{ color: '#6b7280' }} />
+                <span>Marketing Requests</span>
+              </Link>
+            </div>
+          </>
+        )}
 
         <div className="h-px my-2" style={{ backgroundColor: '#e5e7eb' }} />
         <PushSubscribeButton />

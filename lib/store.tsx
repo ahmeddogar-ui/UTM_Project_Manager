@@ -671,10 +671,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const loadData = useCallback(async () => {
     async function queryAll() {
       const { data: sessionData } = await supabase.auth.getSession();
-      console.log('[DEBUG] session:', sessionData.session);
-
-      const { data: bigEventsData, error: bigEventsError } = await supabase.from('big_events').select('*');
-      console.log('[DEBUG] big_events:', { data: bigEventsData, error: bigEventsError });
 
       const [
         { data: peopleRows },

@@ -12,12 +12,12 @@ Sign in with Google, attach files from Google Drive, and see everything assigned
   <img src="docs/brand/googledrive.svg" height="22" alt=""> <b>Google Drive</b>
 </p>
 <p align="center">Built to move the union's project and team tracking off spreadsheets.</p>
-<p align="center"><b>Live demo: not public yet.</b> The production site holds real union data and is for members only.<br>
-To try it, <a href="#run-it-locally">run it locally</a>.</p>
+<h3 align="center"><a href="https://utmsu-pm-demo.azrael-dogar.workers.dev">Try the live demo →</a></h3>
+<p align="center">One click, no sign-up: pick a role on the landing page. The demo holds only invented data.</p>
 
 ![Opening an event with its Google Drive files, then adding your work to Google Calendar](docs/screenshots/tour.gif)
 
-*Running locally with the demo data. Every name, event and file shown is invented.*
+*The demo data. Every name, event and file shown is invented.*
 
 <table>
   <tr>
@@ -164,7 +164,8 @@ Code coverage isn't measured, there are no load tests, and there's no CI. See
 
 ## Known limitations
 
-- **No public demo.** Sign-in is Google-only, and the deployed site holds real data.
+- **The demo runs without push notifications or the Drive picker**, which need their own keys, and the marketing app isn't connected. Anything visitors add stays until the demo data is reloaded.
+- **Not built for phones.** It works on a phone, but the sidebar takes up much of the screen.
 - **No pagination.** The client loads each list in full. That's fine at a
   students' union's size but won't scale much further.
 - **Linked Drive files become "anyone with the link can view"**, so everyone

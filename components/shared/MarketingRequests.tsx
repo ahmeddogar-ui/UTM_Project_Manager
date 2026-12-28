@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Plus, ExternalLink, X, Link2, Search, Megaphone } from 'lucide-react';
+import { IS_DEMO } from '@/lib/demo';
 
 export type MarketingEntityType = 'big_event' | 'small_event' | 'project' | 'subproject';
 
@@ -59,7 +60,13 @@ function shortDate(iso: string | null): string | null {
  * When you come back, the request is already listed — the match happens on the
  * next read. Nothing to remember, nothing to paste.
  */
-export function MarketingRequests({ entityType, entityId, canManage = false }: MarketingRequestsProps) {
+export function MarketingRequests(props: MarketingRequestsProps) {
+  // The demo has no marketing app behind it (lib/demo.ts).
+  if (IS_DEMO) return null;
+  return <MarketingRequestsPanel {...props} />;
+}
+
+function MarketingRequestsPanel({ entityType, entityId, canManage = false }: MarketingRequestsProps) {
   const [requests, setRequests] = useState<LinkedRequest[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attachOpen, setAttachOpen] = useState(false);

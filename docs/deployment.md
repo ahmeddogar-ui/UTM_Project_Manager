@@ -66,7 +66,9 @@ fictional data in `supabase/seed.sql`. `wrangler.jsonc` names its Worker
 With `NEXT_PUBLIC_DEMO_MODE=true`, the login page becomes a landing page with
 **Explore the live demo** (the admin) and **Explore as …** for the other roles
 (`components/DemoLanding.tsx`). Push notifications and the Drive picker need
-their own keys and stay off in the demo.
+their own keys and stay off in the demo. The marketing link, panels and `/marketing`
+route are switched off too (`lib/demo.ts`), since the demo has no marketing
+app behind it.
 
 A free Supabase project pauses after a week without visits. Restore it from the
 Supabase dashboard if the demo stops signing in.

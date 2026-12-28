@@ -1,4 +1,8 @@
-import { proxyMarketing } from '@/lib/marketing-proxy';
+import { proxyMarketing as proxy } from '@/lib/marketing-proxy';
+import { IS_DEMO } from '@/lib/demo';
+
+// The public demo has no marketing app behind it (lib/demo.ts).
+const proxyMarketing: typeof proxy = IS_DEMO ? async () => new Response('Not found', { status: 404 }) : proxy;
 
 // Serves Raahim's EmPortal under this app's address at /marketing.
 //
