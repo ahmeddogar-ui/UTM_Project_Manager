@@ -2,46 +2,62 @@
   <img src="public/UTM_Students'_Union_logo.png" width="120" alt="UTMSU logo">
 </p>
 <h1 align="center">UTMSU Project Management Portal</h1>
-<p align="center">Events, projects and tasks for the University of Toronto Mississauga Students' Union: who owns what, and what's due next.<br>
-Built to move the union's project and team tracking off spreadsheets.</p>
+<p align="center">The University of Toronto Mississauga Students' Union's events, projects and tasks in one place, connected to Google.<br>
+Sign in with Google, attach files from Google Drive, and see everything assigned to you in Google Calendar.</p>
+<p align="center">Built to move the union's project and team tracking off spreadsheets.</p>
 <p align="center"><b>Live demo: not public yet.</b> The production site holds real union data and is for members only.<br>
 To try it, <a href="#run-it-locally">run it locally</a>.</p>
 
-![Clicking from the events list into an event and its tasks, then into a project with subprojects](docs/screenshots/tour.gif)
+![Opening an event with its Google Drive files, then adding your work to Google Calendar](docs/screenshots/tour.gif)
 
-*Running locally with the demo data. Every name and event shown is invented.*
+*Running locally with the demo data. Every name, event and file shown is invented.*
+
+<table>
+  <tr>
+    <td width="33%" valign="top"><b>Sign in with Google</b><br>No new password. Members use the Google account they already have.</td>
+    <td width="33%" valign="top"><b>Your work in Google Calendar</b><br>One click adds a private calendar of everything assigned to you, and it stays in sync.</td>
+    <td width="33%" valign="top"><b>Files from Google Drive</b><br>Pick a Doc, Sheet or Slides deck with the Drive picker and it's attached to the event for everyone on it.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/google-sign-in.png" alt="The sign-in page with a Sign in with Google button"></td>
+    <td><img src="docs/screenshots/google-calendar.png" alt="The Calendar page with an Add to Google Calendar button"></td>
+    <td><img src="docs/screenshots/event-detail.png" alt="An event page with three Google Drive files attached"></td>
+  </tr>
+</table>
 
 ## Features
 
-**Admins**
-- Manage the member roster and each person's role.
-- Turn notifications off for everyone with one switch.
-- Restore anything deleted in the last 30 days. Restoring an event brings its tasks back.
+**Works with Google**
+- Sign in with a Google account. Only people on the member roster get in.
+- Add every event and task assigned to you to Google Calendar in one click. Apple Calendar and Outlook work through the same private link.
+- Attach Google Drive files to events and projects with the Drive picker. They show with their Docs, Sheets or Slides icon.
 
-**Editors**
-- Create, edit and delete events, projects and groups.
-- Nest projects inside projects to any depth, and move a subproject to another project.
-- Assign tasks to a person or to a whole group.
-- Attach Google Drive files to events and projects.
-- See the design requests raised for an event in the union's separate marketing app.
+**Plan events and projects as a team**
+- Big events, small events, and projects that nest into subprojects to any depth.
+- Make people or whole groups the owners or collaborators of an event. Add someone to a group and they get access to everything the group has.
+- Assign a task to one person or a whole group, and move a subproject to another project.
+- Start a design request for an event in the union's marketing app from the event's page, and see its requests there.
 
-**Associates**
-- Everything an editor can do, except delete.
+**Stay on top of deadlines**
+- My Work: one list of everything assigned to you. Type a title to add a task, then drag to reorder.
+- Push notifications for new assignments and upcoming due dates, with no alerts between midnight and 9am.
+- Undo a delete for 30 days. Restoring an event brings its tasks back.
 
-**Volunteers**
-- See only the events and projects they're assigned to, and edit only their own tasks.
-
-**Everyone**
-- A personal task list (My Work): type a title to add a task, then drag to reorder.
-- A private calendar feed for Google Calendar or Apple Calendar.
-- Push notifications for new assignments and upcoming due dates, with no alerts from midnight to 9am Toronto time.
+**Everyone sees what they need**
+- Four roles: admins run the roster, editors create and delete, associates edit but can't delete.
+- Volunteers see only the work they're assigned to.
 
 ## Screenshots
 
-**An event.** Owners and collaborators can be people or whole groups. Files,
-dates and the event's tasks sit on one page.
+**An event, with its Google Drive files.** Owners and collaborators can be people
+or whole groups. Files, dates and the event's tasks sit on one page.
 
-![The Orientation Week event page: owners, groups, files and six tasks](docs/screenshots/event-detail.png)
+![The Orientation Week event page: owners, groups, three Google Drive files and six tasks](docs/screenshots/event-detail.png)
+
+**Google Calendar.** One click subscribes Google Calendar to a private feed of
+your events and tasks. Finished work drops off on its own.
+
+![The Calendar page: Add to Google Calendar, and how syncing works](docs/screenshots/google-calendar.png)
 
 **A project with subprojects.** Projects nest to any depth, and each level has
 its own owners, milestone and tasks.
@@ -53,9 +69,9 @@ members stay pending until they first sign in with Google.
 
 ![The Members page listing admins, editors, associates and volunteers](docs/screenshots/members-roles.png)
 
-**The same list, as a volunteer.** An admin sees every event. This volunteer
-is assigned one task on Orientation Week, so that's the only event Postgres
-returns for them.
+**The same events list, as a volunteer.** An admin sees every event. This
+volunteer is assigned one task on Orientation Week, so that's the only event
+they see.
 
 ![Big Events as a volunteer: only Orientation Week is listed](docs/screenshots/volunteer-view.png)
 

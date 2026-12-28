@@ -171,10 +171,30 @@ insert into tasks (id, task, owner, owner_id, due_date, status, created_at) valu
 
 -- ── Resources ───────────────────────────────────────────────────────────────
 insert into unified_resources (entity_type, entity_id, label, url, resource_type) values
-  ('big_event',   'BE-001', 'Run of show',        'https://example.org/orientation/run-of-show',  'link'),
-  ('big_event',   'BE-001', 'Budget sheet',       'https://example.org/orientation/budget',       'link'),
   ('small_event', 'SE-001', 'Room booking',       'https://example.org/bookings/destress',        'link'),
   ('project',     'P-001',  'Pilot proposal',     'https://example.org/foodbank/pilot-proposal',  'link');
+
+-- Files linked from Google Drive, shaped the way /api/resources/link-drive
+-- stores them. The file ids and names are invented.
+insert into unified_resources
+  (entity_type, entity_id, label, url, resource_type,
+   drive_file_id, drive_file_name, drive_mime_type, drive_icon_url, drive_web_view_link) values
+  ('big_event', 'BE-001', 'Orientation run of show', 'https://docs.google.com/document/d/demo-run-of-show/view', 'drive_file',
+   'demo-run-of-show', 'Orientation run of show', 'application/vnd.google-apps.document',
+   'https://drive-thirdparty.googleusercontent.com/32/type/application/vnd.google-apps.document',
+   'https://docs.google.com/document/d/demo-run-of-show/view'),
+  ('big_event', 'BE-001', 'Orientation budget', 'https://docs.google.com/spreadsheets/d/demo-budget/view', 'drive_file',
+   'demo-budget', 'Orientation budget', 'application/vnd.google-apps.spreadsheet',
+   'https://drive-thirdparty.googleusercontent.com/32/type/application/vnd.google-apps.spreadsheet',
+   'https://docs.google.com/spreadsheets/d/demo-budget/view'),
+  ('big_event', 'BE-001', 'Welcome kit designs', 'https://docs.google.com/presentation/d/demo-kit/view', 'drive_file',
+   'demo-kit', 'Welcome kit designs', 'application/vnd.google-apps.presentation',
+   'https://drive-thirdparty.googleusercontent.com/32/type/application/vnd.google-apps.presentation',
+   'https://docs.google.com/presentation/d/demo-kit/view'),
+  ('project', 'P-001', 'Weekend demand survey', 'https://docs.google.com/spreadsheets/d/demo-survey/view', 'drive_file',
+   'demo-survey', 'Weekend demand survey', 'application/vnd.google-apps.spreadsheet',
+   'https://drive-thirdparty.googleusercontent.com/32/type/application/vnd.google-apps.spreadsheet',
+   'https://docs.google.com/spreadsheets/d/demo-survey/view');
 
 -- Keep the id generators ahead of the rows above.
 select setval('people_id_seq',      10);
