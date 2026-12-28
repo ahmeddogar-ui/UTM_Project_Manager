@@ -157,7 +157,7 @@ test.describe('my work · what appears', () => {
   test('an event owned by a DIFFERENT person who shares my name must not appear', async ({ page }) => {
     // Regression test for the fix in 20260801: my-work matched tasks on ownerId
     // but events and projects on `owners.includes(currentUserName)`. Production
-    // has two people called "Caroline Gombalova", so each saw the other's
+    // has two people called "Alex Example", so each saw the other's
     // events and projects as their own work — and renaming anyone silently
     // emptied this page of everything they owned. Now matched on person id,
     // with the name kept only as a fallback for owner slots that have no id.

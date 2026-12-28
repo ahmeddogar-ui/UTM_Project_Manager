@@ -5,7 +5,7 @@
 -- ============================================================================
 -- Migration 20260712000001 normalised the existing rows to ISO and the drawers
 -- stopped writing DD/MM/YYYY, but nothing ever prevented it coming back. It
--- came back: `T-032` ("Boat cruise - Book tickets", owner Lois Ogunnubi, live,
+-- came back: `T-032` ("Boat cruise - Book tickets", owner redacted, live,
 -- not deleted) holds '22/07/2026'. That is a REAL production row, not QA seed
 -- data -- the QA pass only found the three QA_ rows and recorded this class as
 -- hypothetical.

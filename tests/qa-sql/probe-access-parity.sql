@@ -14,7 +14,7 @@ declare
   n_big int; n_small int; n_proj int; n_tasks int;
   n_task_upd int;
   leak_sel int; leak_upd int;
-  v_caroline_uid uuid;
+  v_second_uid uuid;
 begin
   select auth_user_id into v_uid from people where id = 'QA_ASSOC_20260719';
 
@@ -38,7 +38,7 @@ begin
   r := r || '  tasks        SELECT : ' || n_tasks::text || E'\n';
   r := r || '  tasks        UPDATE : ' || n_task_upd::text || E'\n';
 
-  -- The leak itself, as the second Caroline. Must be 0/0 after the migration.
+  -- The leak itself, as the second person. Must be 0/0 after the migration.
   --
   -- Order matters and cost me a false "still leaking" reading: the demotion has
   -- to happen while still running as the superuser. Once set_config has put the
@@ -47,11 +47,11 @@ begin
   -- is_team_lead() short-circuits and every count comes back 1 whether the bug
   -- is fixed or not. Reset the role explicitly before touching people.
   perform set_config('role', 'postgres', true);
-  select auth_user_id into v_caroline_uid from people where id = 'MBR-016';
+  select auth_user_id into v_second_uid from people where id = 'MBR-016';
   update people set role = 'associate' where id = 'MBR-016';
 
   perform set_config('request.jwt.claims',
-    json_build_object('sub', v_caroline_uid::text, 'role', 'authenticated')::text, true);
+    json_build_object('sub', v_second_uid::text, 'role', 'authenticated')::text, true);
   perform set_config('role', 'authenticated', true);
 
   select count(*) into leak_sel from tasks where id = 'T-029';

@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Add a database sequence for people ID generation.
 --
--- Existing rows use hand-written kebab-case slugs (adam-el-falou, test-normal).
+-- Existing rows use hand-written kebab-case slugs (jordan-example, test-normal).
 -- New rows inserted via the Members UI will use the MBR-NNN format, which
 -- cannot collide with any existing slug-style id.
 --

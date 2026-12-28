@@ -20,7 +20,7 @@
 --   select id, name, role, status, auth_user_id is not null as can_sign_in
 --   from people where status = 'revoked';
 --
--- Expected (verified 2026-08-01): 1 row -- MBR-015 "Caroline Gombalova",
+-- Expected (verified 2026-08-01): 1 row -- MBR-015 "Alex Example",
 -- team_lead, revoked, auth_user_id IS NULL. They cannot sign in at all, so this
 -- migration changes nothing for any live user today. It changes what revocation
 -- MEANS from here on.

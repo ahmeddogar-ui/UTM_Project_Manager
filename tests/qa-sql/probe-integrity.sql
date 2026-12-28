@@ -51,9 +51,9 @@ begin
   -- 3f. Duplicate display name into the SAME event (unique is on person_name).
   begin
     insert into event_individual_access(event_id,event_type,person_name,person_id,relationship)
-      values ('SE-009','small','Caroline Gombalova','MBR-016','collaborator');
+      values ('SE-009','small','Alex Example','MBR-016','collaborator');
     insert into event_individual_access(event_id,event_type,person_name,person_id,relationship)
-      values ('SE-009','small','Caroline Gombalova','MBR-015','collaborator');
+      values ('SE-009','small','Alex Example','MBR-015','collaborator');
     ok := 'both inserted';
   exception when unique_violation then
     ok := 'UNIQUE VIOLATION <-- 2nd person of same name CANNOT be granted access';
@@ -64,9 +64,9 @@ begin
   -- 3g. Same for group membership.
   begin
     insert into group_members(group_id,person_name,person_id)
-      select id,'Caroline Gombalova','MBR-016' from groups limit 1;
+      select id,'Alex Example','MBR-016' from groups limit 1;
     insert into group_members(group_id,person_name,person_id)
-      select id,'Caroline Gombalova','MBR-015' from groups limit 1;
+      select id,'Alex Example','MBR-015' from groups limit 1;
     ok := 'both inserted';
   exception when unique_violation then
     ok := 'UNIQUE VIOLATION <-- 2nd person of same name CANNOT join the group';

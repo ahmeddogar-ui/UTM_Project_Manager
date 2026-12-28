@@ -26,7 +26,7 @@ const USERS = [
   { pid: `QA_ASSOC_${STAMP}`,  name: `QA_Associate ${STAMP}`,  email: `qa.assoc.${STAMP}@utmsu.ca`, role: 'volunteer' },
   { pid: `QA_LEAD_${STAMP}`,   name: `QA_Lead ${STAMP}`,       email: `qa.lead.${STAMP}@utmsu.ca`,  role: 'editor' },
   // Deliberate duplicate display name of the associate: reproduces the live
-  // MBR-015/MBR-016 "Caroline Gombalova" collision in a controlled pair.
+  // MBR-015/MBR-016 "Alex Example" collision in a controlled pair.
   { pid: `QA_TWIN_${STAMP}`,   name: `QA_Associate ${STAMP}`,  email: `qa.twin.${STAMP}@utmsu.ca`,  role: 'volunteer' },
   { pid: `QA_ASSOCIATE_${STAMP}`, name: `QA_NoDelete ${STAMP}`, email: `qa.associate.${STAMP}@utmsu.ca`, role: 'associate' },
 ];

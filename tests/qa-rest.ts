@@ -42,7 +42,7 @@ export const PID = {
 export const NAME = {
   lead: 'QA_Lead 20260719',
   // assoc and twin deliberately share a display name — this is the controlled
-  // reproduction of the live MBR-015/MBR-016 "Caroline Gombalova" collision.
+  // reproduction of the live MBR-015/MBR-016 "Alex Example" collision.
   assoc: 'QA_Associate 20260719',
   twin: 'QA_Associate 20260719',
 } as const;

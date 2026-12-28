@@ -1,6 +1,6 @@
 -- BUG-004 — access uniqueness was keyed on display name, not identity.
 --
--- Production has two people called "Caroline Gombalova" (MBR-015, MBR-016).
+-- Production has two people called "Alex Example" (MBR-015, MBR-016).
 -- With the keys below written on person_name:
 --
 --   event_individual_access   UNIQUE (event_id, person_name)

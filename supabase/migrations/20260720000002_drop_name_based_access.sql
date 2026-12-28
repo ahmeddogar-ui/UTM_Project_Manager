@@ -1,7 +1,7 @@
 -- BUG-003 — remove every name-based branch from the access policies.
 --
 -- Two people sharing a display name get each other's data. `MBR-015` and
--- `MBR-016` are both "Caroline Gombalova"; acting as MBR-016 demoted to
+-- `MBR-016` are both "Alex Example"; acting as MBR-016 demoted to
 -- associate, `T-029` (owner_id = MBR-015) returned 1 row on SELECT and 1 row on
 -- UPDATE. Proof: tests/qa-sql/probe-name-collision.sql.
 --

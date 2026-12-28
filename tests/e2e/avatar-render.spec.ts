@@ -91,17 +91,17 @@ const textOf = (markup: string) => markup.replace(/<[^>]*>/g, '').trim();
 
 test.describe('avatar rule · a group must never look like a person', () => {
   test('a person avatar shows initials; a group avatar shows none', async () => {
-    expect(textOf(person('Dana Al-Habash')), 'a person is identified by their initials').toBe('DA');
+    expect(textOf(person('Dana Al-Example')), 'a person is identified by their initials').toBe('DA');
     expect(textOf(group('Events Team')), 'a group must not render letters — at 24px two letters read as a human').toBe('');
   });
 
   test('a group avatar carries a glyph; a person avatar does not', async () => {
     expect(group('Events Team'), 'the group chip should contain the Users glyph').toContain('<svg');
-    expect(person('Dana Al-Habash'), 'a person chip is initials only, no icon').not.toContain('<svg');
+    expect(person('Dana Al-Example'), 'a person chip is initials only, no icon').not.toContain('<svg');
   });
 
   test('a person is a solid fill; a group is a tint plus a border', async () => {
-    const p = person('Dana Al-Habash');
+    const p = person('Dana Al-Example');
     const g = group('Events Team');
 
     // Person: full-strength colour, white text, no border.
@@ -127,13 +127,13 @@ test.describe('avatar rule · a group must never look like a person', () => {
     for (const size of ['xs', 'sm', 'md'] as const) {
       expect(group('Events Team', size), `group at ${size} should keep its glyph`).toContain('<svg');
       expect(textOf(group('Events Team', size)), `group at ${size} should stay letterless`).toBe('');
-      expect(textOf(person('Dana Al-Habash', size)), `person at ${size} should keep initials`).toBe('DA');
+      expect(textOf(person('Dana Al-Example', size)), `person at ${size} should keep initials`).toBe('DA');
     }
   });
 
   test('the group chip is a different shape from the person chip', async () => {
     expect(group('Events Team'), 'groups use the softer rounded-md corner').toContain('rounded-md');
-    expect(person('Dana Al-Habash'), 'people use the tighter rounded corner').toMatch(/rounded[^-]/);
+    expect(person('Dana Al-Example'), 'people use the tighter rounded corner').toMatch(/rounded[^-]/);
   });
 });
 
@@ -147,7 +147,7 @@ test.describe('avatar rule · hover identification', () => {
   });
 
   test('a person chip carries the bare name', async () => {
-    expect(person('Dana Al-Habash'), 'a person tooltip is just the name').toContain('title="Dana Al-Habash"');
+    expect(person('Dana Al-Example'), 'a person tooltip is just the name').toContain('title="Dana Al-Example"');
   });
 
   test('the labelled variants render the name beside the chip', async () => {
@@ -155,8 +155,8 @@ test.describe('avatar rule · hover identification', () => {
     expect(textOf(g), 'GroupAvatar should show the group name').toBe('Events Team');
     expect(g, 'and keep the glyph treatment').toContain('<svg');
 
-    const p = render(Avatar, { name: 'Dana Al-Habash', size: 'sm' });
-    expect(textOf(p), 'Avatar should show initials then the name').toBe('DADana Al-Habash');
+    const p = render(Avatar, { name: 'Dana Al-Example', size: 'sm' });
+    expect(textOf(p), 'Avatar should show initials then the name').toBe('DADana Al-Example');
   });
 });
 
@@ -186,8 +186,8 @@ test.describe('avatar rule · colour', () => {
     const g = (group('Events Team').match(/border:\s*1px solid (#[0-9A-Fa-f]{6})/) || [])[1];
     expect(g, 'group colour should come from getAvatarColor(name)').toBe(getAvatarColor('Events Team'));
 
-    const p = (person('Dana Al-Habash').match(/background-color:\s*(#[0-9A-Fa-f]{6})/) || [])[1];
-    expect(p, 'person colour should come from getAvatarColor(person.id)').toBe(getAvatarColor('PID-Dana Al-Habash'));
+    const p = (person('Dana Al-Example').match(/background-color:\s*(#[0-9A-Fa-f]{6})/) || [])[1];
+    expect(p, 'person colour should come from getAvatarColor(person.id)').toBe(getAvatarColor('PID-Dana Al-Example'));
   });
 });
 
@@ -243,16 +243,16 @@ test.describe('avatar rule · empty and hostile input', () => {
 
 test.describe('avatar rule · getInitials / getAvatarColor', () => {
   test('initials come from the first and last word', async () => {
-    expect(getInitials('Dana Al-Habash')).toBe('DA');
-    expect(getInitials('Sarah Gamal El-Dean'), 'middle names are skipped').toBe('SE');
+    expect(getInitials('Dana Al-Example')).toBe('DA');
+    expect(getInitials('Sam Grey El-Example'), 'middle names are skipped').toBe('SE');
   });
 
   test('a single-word name yields one letter', async () => {
-    expect(getInitials('Raahim')).toBe('R');
+    expect(getInitials('Riley')).toBe('R');
   });
 
   test('extra whitespace is ignored', async () => {
-    expect(getInitials('  Dana   Al-Habash  ')).toBe('DA');
+    expect(getInitials('  Dana   Al-Example  ')).toBe('DA');
   });
 
   test('an empty name does not throw', async () => {

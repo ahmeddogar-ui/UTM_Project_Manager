@@ -14,7 +14,7 @@
 -- Found in production on 2026-08-01:
 --
 --   select id, email from people where email <> lower(email);
---   → MBR-015   Caroline@utmsu.ca
+--   → MBR-015   Alex@utmsu.ca
 --
 -- One row today, but the members page takes the address as free text, so the
 -- next person typed in with a capital letter is locked out the same way. This
@@ -41,10 +41,10 @@
 --
 -- because there is already a row holding the lowercase form. The two rows are:
 --
---   MBR-016  caroline@utmsu.ca   team_lead  active   auth linked
---   MBR-015  Caroline@utmsu.ca   team_lead  revoked  never linked
+--   MBR-016  alex@utmsu.ca   team_lead  active   auth linked
+--   MBR-015  Alex@utmsu.ca   team_lead  revoked  never linked
 --
--- Both named "Caroline Gombalova". **They are one person entered twice** — and
+-- Both named "Alex Example". **They are one person entered twice** — and
 -- the capital C is precisely what let the duplicate past the unique index in
 -- the first place. This pair is the production example the whole project has
 -- cited as "two people share a display name" (BUG-004). Two people genuinely

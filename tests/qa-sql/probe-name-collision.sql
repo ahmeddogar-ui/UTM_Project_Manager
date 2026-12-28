@@ -1,6 +1,6 @@
 -- PROBE 2: duplicate display name -> cross-account task access.
--- T-029 has owner_id = MBR-015 (Caroline Gombalova, status=revoked).
--- MBR-016 is a DIFFERENT person with the SAME name (Caroline Gombalova, active).
+-- T-029 has owner_id = MBR-015 (Alex Example, status=revoked).
+-- MBR-016 is a DIFFERENT person with the SAME name (Alex Example, active).
 -- tasks_select/tasks_update still contain `owner = current_person_name()`.
 -- Question: can MBR-016 see and UPDATE a task belonging to MBR-015?
 -- Always rolls back.
