@@ -54,6 +54,7 @@ playwright-report/
 *.MD
 !/README.md
 !/ARCHITECTURE.md
+!/docs/*.md
 testing/
 
 # A query runner wired to one machine's copy of the production credentials.
