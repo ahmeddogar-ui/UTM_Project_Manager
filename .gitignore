@@ -53,17 +53,13 @@ playwright-report/
 *.md
 *.MD
 !/README.md
+!/ARCHITECTURE.md
 testing/
-marketing/_deferred/
+
+# A query runner wired to one machine's copy of the production credentials.
+tests/qa-sql/query.sh
 
 # Local Supabase CLI state — machine-specific, and it records the linked
 # project and organisation ids.
 supabase/.temp/
-
-# Scaffolding left by the tool the first version was generated with.
-.bolt/
-
-# A stray duplicate of supabase/migrations/20260620000003_*, and an empty
-# placeholder that never held a backup.
-/20260620000003_add_rls_helper_functions.sql
-/backup.sql
+supabase/.branches/
