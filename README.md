@@ -9,19 +9,7 @@ To try it, <a href="#run-it-locally">run it locally</a>.</p>
 
 ![Clicking from the events list into an event and its tasks, then into a project with subprojects](docs/screenshots/tour.gif)
 
-## Highlights
-
-- **Access control lives in the database.** All 35 tables have row-level
-  security, with 85 policies. The app holds no service-role key, so a bug in
-  the UI can't reveal or change data the user isn't allowed to touch.
-- **Blocked writes don't pass as successes.** Postgres answers a forbidden
-  update by changing 0 rows and raising no error. Every edit checks the row
-  count and rolls back on screen if nothing changed.
-- **The whole database rebuilds from 80 migrations** on an empty local
-  Postgres with one command: schema, policies, 84 SQL functions, 14 triggers
-  and a scheduled cleanup job.
-- **146 permission tests run as real signed-in users** for each role, against
-  a fresh local database: 136 pass and 10 need the dev server, in about 2 seconds.
+*Running locally with the demo data. Every name and event shown is invented.*
 
 ## Features
 
@@ -50,12 +38,26 @@ To try it, <a href="#run-it-locally">run it locally</a>.</p>
 
 ## Screenshots
 
-All names and data are fictional (`supabase/seed.sql`).
+**An event.** Owners and collaborators can be people or whole groups. Files,
+dates and the event's tasks sit on one page.
 
-| | |
-| --- | --- |
-| **An event: owners, groups, files and tasks**<br>![Orientation Week event page](docs/screenshots/event-detail.png) | **A project with subprojects**<br>![Food Bank Expansion project page](docs/screenshots/project-subprojects.png) |
-| **Members and their roles**<br>![Members page with four roles](docs/screenshots/members-roles.png) | **The same events list, as a volunteer sees it: only their event**<br>![Big Events as a volunteer, showing one event](docs/screenshots/volunteer-view.png) |
+![The Orientation Week event page: owners, groups, files and six tasks](docs/screenshots/event-detail.png)
+
+**A project with subprojects.** Projects nest to any depth, and each level has
+its own owners, milestone and tasks.
+
+![The Food Bank Expansion project with two subprojects](docs/screenshots/project-subprojects.png)
+
+**Members and roles.** Admins add people and pick one of four roles. New
+members stay pending until they first sign in with Google.
+
+![The Members page listing admins, editors, associates and volunteers](docs/screenshots/members-roles.png)
+
+**The same list, as a volunteer.** An admin sees every event. This volunteer
+is assigned one task on Orientation Week, so that's the only event Postgres
+returns for them.
+
+![Big Events as a volunteer: only Orientation Week is listed](docs/screenshots/volunteer-view.png)
 
 ## Tech stack
 
@@ -66,11 +68,6 @@ All names and data are fictional (`supabase/seed.sql`).
 - **Infrastructure:** Cloudflare Workers (via OpenNext), Web Push (VAPID)
 - **Testing:** Playwright
 
-## Try it
-
-There's no public demo yet. The production site holds real union data and
-only lets in members signed in with Google. To try it, run it locally (below).
-
 ## Run it locally
 
 Needs Node 18+ and Docker running.
@@ -78,58 +75,78 @@ Needs Node 18+ and Docker running.
 ```sh
 npm ci
 npx supabase start            # local Postgres and Auth in Docker
-npx supabase db reset         # applies all 80 migrations and loads the fictional demo data
+npx supabase db reset         # applies all 80 migrations and loads the demo data
 cp .env.example .env.local    # add the API URL and anon key that `supabase start` printed
 npm run dev                   # http://localhost:3000
 ```
 
-Signing in needs a Google OAuth client. That, the tests, and every environment
-variable are covered in [docs/development.md](docs/development.md). To deploy,
-see [docs/deployment.md](docs/deployment.md).
+Signing in needs a Google OAuth client. That, the demo accounts, the tests and
+every environment variable are in [docs/development.md](docs/development.md).
+To deploy, see [docs/deployment.md](docs/deployment.md).
 
-## Architecture and design decisions
+## Architecture
 
-The browser talks to Postgres directly through Supabase. Next.js route
-handlers on Cloudflare Workers only do what the browser can't: send push
-notifications, serve calendar feeds and link Drive files. The main choices:
+```
+Browser ──supabase-js──► PostgREST ──► Postgres (row-level security on every table)
+                                          ▲
+Route handlers on Cloudflare Workers ─────┘   push, calendar feeds, Drive linking
+```
 
-- **Postgres decides who can see and change each row.** The UI uses the same
-  rules only to decide which buttons to show.
-- **A write that changes 0 rows counts as a failure**, so the UI never shows a
-  change the database refused.
+The browser reads and writes Postgres directly, and Postgres decides which rows
+each person may see or change. The route handlers only do what the browser
+can't, such as holding a secret or sending a push notification. The main
+choices:
+
+- **Permissions live in the database.** All 35 tables have row-level
+  security, with 85 policies. The app holds no service-role key, and the UI
+  uses the same rules only to decide which buttons to show.
+- **A write that changes 0 rows counts as a failure.** Postgres refuses a
+  forbidden update by changing nothing and raising no error, so every edit
+  checks the row count and rolls back on screen.
 - **Deletes are soft and grouped.** An event and its tasks share one batch,
   restore together, and are purged by a nightly job after 30 days.
-- **Each notification goes out at most once.** A unique key per person, item and
-  reason prevents duplicates, and a delivery that reached no device is retried.
+- **Each notification goes out at most once.** A unique key per person, item
+  and reason prevents duplicates. A delivery that reached no device is retried.
 - **Web Push is built on Web Crypto alone**, because the usual Node library
   doesn't run on Cloudflare Workers.
 
+| Path | Contents |
+| --- | --- |
+| [app/(app)/](<app/(app)/>) | Signed-in pages: events, projects, tasks, groups, My Work, calendar |
+| [app/api/](app/api/) | Route handlers: push, calendar feeds, Drive linking, marketing lookups |
+| [components/](components/) | UI, split by feature |
+| [lib/store.tsx](lib/store.tsx) | Client state, optimistic writes and the 0-row check |
+| [lib/webpush.ts](lib/webpush.ts) | Web Push encryption and VAPID signing |
+| [supabase/migrations/](supabase/migrations/) | 80 migrations: schema, policies, SQL functions, scheduled jobs |
+| [supabase/seed.sql](supabase/seed.sql) | Demo data, all fictional |
+| [tests/e2e/](tests/e2e/) | Playwright suites |
+
 [ARCHITECTURE.md](ARCHITECTURE.md) explains each decision in more detail.
 
-## Performance and testing
+## Testing
 
-**Tests:** 270 Playwright tests in 19 files.
+270 Playwright tests in 19 files.
 
-- **Database and permission layer:** 146 tests. These sign in as each role
-  through the API and check what that role can and can't reach. On a fresh
+- **Database and permission layer (146 tests).** These sign in as each role
+  and check, through the API, what that role can and can't reach. On a fresh
   clone with a fresh local database: 136 passed, 10 skipped (those need the
-  dev server).
-- **Browser layer:** 122 tests drive the real UI as signed-in users. They
-  need the dev server and Playwright's Chromium (see
-  [docs/development.md](docs/development.md#tests)).
+  dev server), in about 2 seconds.
+- **Browser layer (122 tests).** These drive the real UI as signed-in users.
+  They need the dev server and Playwright's Chromium.
 - Tests marked `DOCUMENTED GAP` record known behaviour that hasn't been fixed
   yet, such as the database accepting a blank project name.
 
-Code coverage isn't measured, and there are no load tests.
+Code coverage isn't measured, there are no load tests, and there's no CI. See
+[docs/development.md](docs/development.md#tests) to run them.
 
-## Known trade-offs
+## Known limitations
 
-- **No pagination.** The client loads each list in full, which is fine at a
+- **No public demo.** Sign-in is Google-only, and the deployed site holds real data.
+- **No pagination.** The client loads each list in full. That's fine at a
   students' union's size but won't scale much further.
 - **Linked Drive files become "anyone with the link can view"**, so everyone
   with access to the event can open them.
 - **Reminders run four times a day**, so one can wait up to about 12 hours.
-- **No CI.** Tests run locally.
 
 ## License
 
