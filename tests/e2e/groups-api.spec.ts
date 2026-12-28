@@ -243,7 +243,7 @@ test.describe('groups · membership integrity', () => {
 
   test('two DIFFERENT people who share a display name can both be members (BUG-004)', async () => {
     // The original schema had UNIQUE (group_id, person_name), which would make
-    // this impossible — production has two people called "Caroline Gombalova".
+    // this impossible — production has two people called "Alex Example".
     const r = await insert('lead', 'group_members', { group_id: GRP, person_id: PID.twin, person_name: NAME.twin });
     expect(r.status, `a same-named second person must be addable: ${r.text}`).toBe(201);
 
@@ -500,10 +500,12 @@ test.describe('groups · access resolution (does membership actually grant anyth
     expect(name, 'the event name must be unchanged').toBe(`${S} group-granted event`);
   });
 
-  test('a group OWNER can edit the event (20260716000015)', async () => {
+  test('a volunteer in an owning group still cannot edit the event (20260811000001)', async () => {
+    // Since 20260811000001 the role decides before ownership does: a volunteer
+    // (the `assoc` account) edits nothing but their own tasks, whatever they own.
     await insert('lead', 'event_visibility', { event_id: SE, event_type: 'small', group_id: GRP, relationship: 'owner', can_see: true });
     const n = await patchedCount('assoc', `small_events?id=eq.${SE}`, { status: 'In progress' });
-    expect(n, 'a member of an owning group should be able to edit').toBe(1);
+    expect(n, 'group ownership must not lift a volunteer past their role').toBe(0);
     await patch('lead', `small_events?id=eq.${SE}`, { status: 'Not started' });
   });
 

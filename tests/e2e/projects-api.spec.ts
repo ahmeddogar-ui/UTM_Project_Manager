@@ -303,10 +303,12 @@ test.describe('projects · access resolution', () => {
     expect(n, 'collaborator means read, not write').toBe(0);
   });
 
-  test('an individual owner can edit the project', async () => {
+  test('a volunteer named as owner still cannot edit the project', async () => {
+    // Since 20260811000001 the role decides before ownership does: a volunteer
+    // (the `assoc` account) edits nothing but their own tasks, whatever they own.
     await insert('lead', 'project_individual_access', { project_id: PRJ, person_id: PID.assoc, person_name: NAME.assoc, relationship: 'owner' });
     const n = await patchedCount('assoc', `projects?id=eq.${PRJ}`, { current_milestone: `${S} owner edit` });
-    expect(n, 'an owner should be able to edit').toBe(1);
+    expect(n, 'ownership must not lift a volunteer past their role').toBe(0);
     await patch('lead', `projects?id=eq.${PRJ}`, { current_milestone: '' });
   });
 
@@ -320,10 +322,12 @@ test.describe('projects · access resolution', () => {
     expect((await rows('assoc', `projects?id=eq.${PRJ}&select=id`)).length, 'unchecking must actually revoke').toBe(0);
   });
 
-  test('a group OWNER of a project can edit it', async () => {
+  test('a volunteer in an owning group still cannot edit the project', async () => {
+    // Since 20260811000001 the role decides before ownership does: a volunteer
+    // (the `assoc` account) edits nothing but their own tasks, whatever they own.
     await insert('lead', 'project_visibility', { project_id: PRJ, group_id: GRP, relationship: 'owner', can_see: true });
     const n = await patchedCount('assoc', `projects?id=eq.${PRJ}`, { current_milestone: `${S} group owner edit` });
-    expect(n, 'a member of an owning group should be able to edit').toBe(1);
+    expect(n, 'group ownership must not lift a volunteer past their role').toBe(0);
     await patch('lead', `projects?id=eq.${PRJ}`, { current_milestone: '' });
   });
 
@@ -345,19 +349,23 @@ test.describe('projects · access resolution', () => {
     expect(n, 'a collaborator is denied project_items_update by design').toBe(0);
   });
 
-  test('a project owner can update a project item', async () => {
+  test('a volunteer who owns the project still cannot update its items', async () => {
+    // Since 20260811000001 the role decides before ownership does: a volunteer
+    // (the `assoc` account) edits nothing but their own tasks, whatever they own.
     const { id } = await makeItem({ name: `${S} owner target`, item_type: 'task' });
     await insert('lead', 'project_individual_access', { project_id: PRJ, person_id: PID.assoc, person_name: NAME.assoc, relationship: 'owner' });
     const n = await patchedCount('assoc', `project_items?id=eq.${id}`, { status: 'Done' });
-    expect(n, 'an owner edits everything under the project').toBe(1);
+    expect(n, 'project_items_update starts with not is_volunteer()').toBe(0);
   });
 
-  test('an item-level owner can update the item assigned to them', async () => {
+  test('a volunteer assigned a project item still cannot update it', async () => {
+    // Since 20260811000001 the role decides before ownership does: a volunteer
+    // (the `assoc` account) edits nothing but their own tasks, whatever they own.
     const { id } = await makeItem({ name: `${S} item-owned`, item_type: 'task' });
     await insert('lead', 'project_item_owners', { item_id: id, person_id: PID.assoc, person_name: NAME.assoc });
     await insert('lead', 'project_individual_access', { project_id: PRJ, person_id: PID.assoc, person_name: NAME.assoc, relationship: 'collaborator' });
     const n = await patchedCount('assoc', `project_items?id=eq.${id}`, { status: 'In progress' });
-    expect(n, 'being assigned an item must let you complete it').toBe(1);
+    expect(n, 'project_items_update starts with not is_volunteer()').toBe(0);
   });
 
   test('a non-member cannot update an item assigned to someone else', async () => {
