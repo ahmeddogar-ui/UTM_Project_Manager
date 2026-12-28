@@ -1,6 +1,9 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "utmsu-pm",
+  // The public demo (fictional data, NEXT_PUBLIC_DEMO_MODE=true). Deliberately
+  // not the production Worker's name, so deploying from here can never replace
+  // the live site.
+  "name": "utmsu-pm-demo",
   "main": ".open-next/worker.js",
   "compatibility_date": "2025-03-01",
   // nodejs_compat gives the Workers runtime Node built-ins some deps still touch

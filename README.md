@@ -4,6 +4,13 @@
 <h1 align="center">UTMSU Project Management Portal</h1>
 <p align="center">The University of Toronto Mississauga Students' Union's events, projects and tasks in one place, connected to Google.<br>
 Sign in with Google, attach files from Google Drive, and see everything assigned to you in Google Calendar.</p>
+<p align="center">
+  <img src="docs/brand/google.svg" height="22" alt=""> <b>Google Sign-In</b>
+  &nbsp;&nbsp;·&nbsp;&nbsp;
+  <img src="docs/brand/googlecalendar.svg" height="22" alt=""> <b>Google Calendar</b>
+  &nbsp;&nbsp;·&nbsp;&nbsp;
+  <img src="docs/brand/googledrive.svg" height="22" alt=""> <b>Google Drive</b>
+</p>
 <p align="center">Built to move the union's project and team tracking off spreadsheets.</p>
 <p align="center"><b>Live demo: not public yet.</b> The production site holds real union data and is for members only.<br>
 To try it, <a href="#run-it-locally">run it locally</a>.</p>
@@ -170,3 +177,5 @@ Code coverage isn't measured, there are no load tests, and there's no CI. See
 (MIT), and the first scaffold was generated with Bolt.new. The marketing app
 served at `/marketing` is a separate project built by Raahim, and the core of
 `lib/webpush.ts` comes from his code.
+Google, Google Calendar and Google Drive are trademarks of Google LLC; the
+icons in `docs/brand/` come from [Simple Icons](https://simpleicons.org) (CC0).

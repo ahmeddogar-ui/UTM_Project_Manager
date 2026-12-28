@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/client';
 import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
+import { DemoLanding } from '@/components/DemoLanding';
 
 /** What the ?error= values from /auth/callback mean, in words. */
 const ERROR_MESSAGES: Record<string, string> = {
@@ -139,6 +140,8 @@ function LoginForm() {
 // useSearchParams needs a Suspense boundary to keep this page statically
 // renderable; without it the whole route opts into dynamic rendering.
 export default function LoginPage() {
+  // The public demo replaces the Google button with one-click demo accounts.
+  if (process.env.NEXT_PUBLIC_DEMO_MODE === 'true') return <DemoLanding />;
   return (
     <Suspense fallback={null}>
       <LoginForm />

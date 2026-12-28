@@ -206,3 +206,7 @@ select setval('task_id_seq',        26);
 
 select set_config('request.jwt.claims', '', false);
 
+
+-- Lock the four shared demo logins (see 20261228000001_demo_account_lock.sql).
+-- Last, so nothing above trips it.
+insert into demo_lock default values on conflict do nothing;
