@@ -28,8 +28,16 @@ export function MultiSelect({ label, options, selected, onChange, allLabel }: Mu
     return () => document.removeEventListener('mousedown', onMouseDown);
   }, []);
 
+  // An empty selection means "no filter", and so does ticking every box --
+  // they return identical results. Only one of them should be able to say so,
+  // otherwise the control claims to be filtering ("3 selected", highlighted)
+  // while narrowing nothing. Selecting the last option therefore collapses
+  // back to the neutral state rather than to a full house.
   const toggle = (value: string) => {
-    onChange(selected.includes(value) ? selected.filter(v => v !== value) : [...selected, value]);
+    const next = selected.includes(value)
+      ? selected.filter(v => v !== value)
+      : [...selected, value];
+    onChange(next.length === options.length ? [] : next);
   };
 
   const displayText = selected.length === 0
@@ -100,6 +108,12 @@ export function MultiSelect({ label, options, selected, onChange, allLabel }: Mu
             >
               <input
                 type="checkbox"
+                // Neutral shows nothing ticked, not everything. Both would be
+                // truthful, but "all ticked" makes the first click read as
+                // "remove this one" when the code can only mean "keep only
+                // this one" -- and this control is also used for lists of forty
+                // people, where narrowing from all-but-one is not the gesture
+                // anybody wants.
                 checked={selected.includes(opt.value)}
                 onChange={() => toggle(opt.value)}
                 onClick={(e) => e.stopPropagation()}

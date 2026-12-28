@@ -6,7 +6,8 @@ import { useApp, isOrgMemberRole, Project, ProjectItem, ProjectResource } from '
 import { StatusPill } from '@/components/shared/StatusPill';
 import { AccessAvatars } from '@/components/shared/AccessAvatars';
 import { NewProjectDrawer } from '@/components/shared/NewProjectDrawer';
-import { Lock, Plus, Trash2, ChevronUp, ChevronDown, ChevronsUpDown, ChevronRight, FolderOpen } from 'lucide-react';
+import { MoveItemDialog } from '@/components/shared/MoveItemDialog';
+import { Lock, Plus, Trash2, ChevronUp, ChevronDown, ChevronsUpDown, ChevronRight, FolderOpen, FolderInput } from 'lucide-react';
 
 type SortKey = 'name' | 'status' | 'milestone';
 type SortDir = 'asc' | 'desc';
@@ -59,6 +60,7 @@ export default function ProjectsPage() {
   const visibleProjects = projects.filter(p => visibleIds.includes(p.id));
 
   const [isNewOpen, setIsNewOpen] = useState(false);
+  const [movingItem, setMovingItem] = useState<ProjectItem | null>(null);
   const [sortKey, setSortKey] = useState<SortKey | null>(null);
   const [sortDir, setSortDir] = useState<SortDir>('asc');
   const [expandedProjects, setExpandedProjects] = useState<Set<string>>(new Set());
@@ -247,15 +249,26 @@ export default function ProjectsPage() {
               />
             </td>
             <td className="px-3 py-2" onClick={(e) => e.stopPropagation()}>
-              {canDeleteProjectItem(sub.id) && (
-              <button
-                onClick={() => deleteProjectItem(sub.id)}
-                title="Delete subproject"
-                className="btn-icon opacity-0 group-hover:opacity-100 transition-opacity"
-              >
-                <Trash2 className="w-3.5 h-3.5" style={{ color: '#ef4444' }} />
-              </button>
-              )}
+              <div className="flex items-center justify-end gap-0.5">
+                {canEditEntity('subproject', sub.id) && (
+                  <button
+                    onClick={() => setMovingItem(sub)}
+                    title="Move to another project or subproject"
+                    className="btn-icon opacity-0 group-hover:opacity-100 transition-opacity"
+                  >
+                    <FolderInput className="w-3.5 h-3.5" style={{ color: '#6b7280' }} />
+                  </button>
+                )}
+                {canDeleteProjectItem(sub.id) && (
+                  <button
+                    onClick={() => deleteProjectItem(sub.id)}
+                    title="Delete subproject"
+                    className="btn-icon opacity-0 group-hover:opacity-100 transition-opacity"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" style={{ color: '#ef4444' }} />
+                  </button>
+                )}
+              </div>
             </td>
           </tr>
         );
@@ -316,6 +329,10 @@ export default function ProjectsPage() {
           </table>
         </div>
       </div>
+
+      {movingItem && (
+        <MoveItemDialog item={movingItem} onClose={() => setMovingItem(null)} />
+      )}
 
       <NewProjectDrawer isOpen={isNewOpen} onClose={() => setIsNewOpen(false)} onCreated={handleNewCreated} />
 

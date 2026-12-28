@@ -134,8 +134,8 @@ export function AccessSection({ entityId, entityKind, owners, ownerIds }: Access
   // as bare names.
   //
   // This used to resolve ids with `people.find(p => p.name === n)?.id`, which
-  // returns the FIRST person of that name. Production has two "Caroline
-  // Gombalova", so that lookup silently picked the wrong one -- adding the
+  // returns the FIRST person of that name. Production has two "Alex
+  // Example", so that lookup silently picked the wrong one -- adding the
   // second was recorded against the first, and removing either removed both.
   // That was BUG-004, and it could not be fixed in the database alone: by the
   // time the store saw the write, the identity had already been lost here.

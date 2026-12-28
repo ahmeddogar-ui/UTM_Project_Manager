@@ -11,7 +11,9 @@ import { TasksTable, NormalizedTask } from '@/components/shared/TasksTable';
 import { NewTaskDrawer } from '@/components/shared/NewTaskDrawer';
 import { AccessSection } from '@/components/shared/AccessSection';
 import { DeleteEntityDialog } from '@/components/shared/DeleteEntityDialog';
-import { ArrowLeft, Plus, CheckCircle2, Circle, Trash2, FolderOpen, X, ExternalLink, Search } from 'lucide-react';
+import { MarketingRequests } from '@/components/shared/MarketingRequests';
+import { MoveItemDialog } from '@/components/shared/MoveItemDialog';
+import { ArrowLeft, Plus, CheckCircle2, Circle, Trash2, FolderOpen, FolderInput, X, ExternalLink, Search } from 'lucide-react';
 
 const inputStyle = {
   width: '100%',
@@ -391,6 +393,7 @@ function ProjectDetailView({ projectId, isSubproject = false, onBack, backLabel 
   };
 
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [movingItem, setMovingItem] = useState<ProjectItem | null>(null);
 
   // A project takes its subprojects and tasks with it; a subproject takes its
   // nested tasks. The count is shown before confirming, not discovered after.
@@ -461,7 +464,7 @@ function ProjectDetailView({ projectId, isSubproject = false, onBack, backLabel 
                   onBlur={saveName}
                   onKeyDown={e => e.key === 'Enter' && saveName()}
                   autoFocus
-                  className="page-title w-full focus:outline-none"
+                  className="detail-title mb-0.5 w-full focus:outline-none"
                   style={{ border: 'none', borderBottom: '2px solid #e5e7eb', borderRadius: 0, padding: 0, background: 'transparent' }}
                 />
               ) : (
@@ -469,14 +472,14 @@ function ProjectDetailView({ projectId, isSubproject = false, onBack, backLabel 
                 // for anyone who could open the page, so a collaborator could
                 // rename it, watch the change appear, and watch it roll back.
                 <h1
-                  className={`page-title mb-0.5 ${canEdit ? 'cursor-pointer hover:opacity-70 transition-opacity' : ''}`}
+                  className={`detail-title mb-0.5 ${canEdit ? 'cursor-pointer hover:opacity-70 transition-opacity' : ''}`}
                   onClick={canEdit ? () => { setNameValue(name); setEditingName(true); } : undefined}
                 >
                   {name}
                 </h1>
               )}
+              <p className="detail-kicker mb-7">{isSubproject ? 'Subproject' : 'Project'}</p>
             </div>
-            <p className="page-subtitle mb-6">{isSubproject ? 'Subproject' : 'Project'}</p>
           </div>
           {canDeleteEntity() && (
             <button
@@ -515,7 +518,7 @@ function ProjectDetailView({ projectId, isSubproject = false, onBack, backLabel 
             />
           </div>
           <div>
-            <div className="section-label mb-1.5">Status</div>
+            <div className="field-label mb-1.5">Status</div>
             {canEdit
               ? <StatusSelector status={status} onChange={saveStatus} />
               : <StatusPill status={status} />}
@@ -525,7 +528,7 @@ function ProjectDetailView({ projectId, isSubproject = false, onBack, backLabel 
               'subproject' entity type (20260805000001). The subprojects table
               below used to render an em-dash in both columns forever. */}
           <div>
-            <div className="section-label mb-1.5">Milestone</div>
+            <div className="field-label mb-1.5">Milestone</div>
             {editingMilestone ? (
               <input
                 type="text"
@@ -549,7 +552,7 @@ function ProjectDetailView({ projectId, isSubproject = false, onBack, backLabel 
           </div>
           {(res.length > 0 || canEdit) && (
             <div>
-              <div className="section-label mb-1.5">Resources</div>
+              <div className="field-label mb-1.5">Resources</div>
               <div className="flex flex-wrap items-center gap-2">
                 {res.map(r => (
                   <div key={r.id} className="flex items-center gap-1 group">
@@ -618,7 +621,7 @@ function ProjectDetailView({ projectId, isSubproject = false, onBack, backLabel 
             </div>
           )}
           <div style={{ flexBasis: '100%' }}>
-            <div className="section-label mb-2">Description</div>
+            <div className="field-label mb-2">Description</div>
             {editingDesc ? (
               <textarea
                 value={descValue}
@@ -644,7 +647,7 @@ function ProjectDetailView({ projectId, isSubproject = false, onBack, backLabel 
         {/* Subprojects table */}
         <div className="mb-8">
           <div className="flex items-center justify-between mb-3">
-            <h2 style={{ fontSize: 13, fontWeight: 600, color: '#111827' }}>{name} Subprojects</h2>
+            <h2 className="section-heading">{name} Subprojects</h2>
             {/* project_items_insert allows a lead, an owner of the root project,
                 or -- since 20260805000001 -- an owner of the subproject this one
                 would sit inside. canEdit resolves all three. The button was
@@ -756,15 +759,29 @@ function ProjectDetailView({ projectId, isSubproject = false, onBack, backLabel 
                         </div>
                       </td>
                       <td className="px-3 py-2">
-                        {canDeleteProjectItem(item.id) && (
-                        <button
-                          onClick={() => deleteProjectItem(item.id)}
-                          title="Delete"
-                          className="btn-icon opacity-0 group-hover:opacity-100 transition-opacity"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" style={{ color: '#ef4444' }} />
-                        </button>
-                        )}
+                        <div className="flex items-center justify-end gap-0.5">
+                          {/* Moving is an edit, so it follows canEditEntity —
+                              an associate may reorganise the tree even though
+                              the bin beside it is editors-only. */}
+                          {canEditEntity('subproject', item.id) && (
+                            <button
+                              onClick={() => setMovingItem(item)}
+                              title="Move to another project or subproject"
+                              className="btn-icon opacity-0 group-hover:opacity-100 transition-opacity"
+                            >
+                              <FolderInput className="w-3.5 h-3.5" style={{ color: '#6b7280' }} />
+                            </button>
+                          )}
+                          {canDeleteProjectItem(item.id) && (
+                            <button
+                              onClick={() => deleteProjectItem(item.id)}
+                              title="Delete"
+                              className="btn-icon opacity-0 group-hover:opacity-100 transition-opacity"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" style={{ color: '#ef4444' }} />
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))
@@ -777,7 +794,7 @@ function ProjectDetailView({ projectId, isSubproject = false, onBack, backLabel 
         {/* Tasks table */}
         <div>
           <div className="flex items-center justify-between mb-3">
-            <h2 style={{ fontSize: 13, fontWeight: 600, color: '#111827' }}>{name} Tasks</h2>
+            <h2 className="section-heading">{name} Tasks</h2>
             {/* tasks_insert: a lead, an owner of the parent project, or -- via
                 can_write_task_parent_item (20260805000001) -- an owner of the
                 subproject the task would sit in. Before that, a subproject
@@ -814,8 +831,18 @@ function ProjectDetailView({ projectId, isSubproject = false, onBack, backLabel 
             }}
             onDueDateChange={(task, dueDate) => updateTaskDueDate(task.id, dueDate)}
           />
+
+          <MarketingRequests
+            entityType={isSubproject ? 'subproject' : 'project'}
+            entityId={projectId}
+            canManage={canEdit}
+          />
         </div>
       </div>
+
+      {movingItem && (
+        <MoveItemDialog item={movingItem} onClose={() => setMovingItem(null)} />
+      )}
 
       <NewItemDrawer
         isOpen={isAddSubprojectOpen}

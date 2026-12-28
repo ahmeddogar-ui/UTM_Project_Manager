@@ -462,321 +462,11 @@
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   My Work — the task list.
+   My Work — the task detail drawer.
 
-   Written to one rule: nothing on a row competes with the title. Every border
-   is 1px of #f3f4f6, every hover is a background shift rather than an outline,
-   and controls (grip, tick) stay at low contrast until the pointer is on the
-   row that owns them. The old page put a type badge, a priority tag, a status
-   pill and a date column on every line; none of that is here.
+   The list itself is the original table and carries no styles of its own. Only
+   the drawer, opened by clicking a task name, lives here.
    ══════════════════════════════════════════════════════════════════════════ */
-
-.mw-page {
-  max-width: 72rem;
-  margin: 0 auto;
-}
-
-.mw-list {
-  max-width: 42rem;
-}
-
-.mw-hint {
-  color: #d1d5db;
-}
-.mw-hint kbd {
-  font-family: inherit;
-  font-size: 11px;
-  padding: 0 4px;
-  border: 1px solid #e5e7eb;
-  border-radius: 3px;
-  color: #9ca3af;
-}
-
-/* ── Sections ── */
-
-.mw-section + .mw-section {
-  margin-top: 26px;
-}
-
-.mw-section-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 0 6px 2px;
-}
-
-.mw-section-title,
-.mw-section-title-link {
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: #9ca3af;
-}
-
-.mw-section-title-link:hover {
-  color: #3b82f6;
-}
-
-.mw-count {
-  font-size: 11px;
-  color: #d1d5db;
-}
-
-.mw-empty {
-  font-size: 13px;
-  color: #9ca3af;
-  padding: 28px 2px;
-}
-
-.mw-note {
-  font-size: 11px;
-  color: #9ca3af;
-  max-width: 180px;
-  line-height: 1.4;
-}
-
-/* ── Rows ──
-   The four-column grid is shared with the composer below, so the caret you
-   type into sits exactly where the title you are about to create will. */
-
-.mw-row,
-.mw-composer,
-.mw-add-row {
-  display: grid;
-  grid-template-columns: 16px 20px 1fr auto;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 40px;
-  padding: 6px 8px 6px 0;
-  border-bottom: 1px solid #f3f4f6;
-  text-align: left;
-  background: transparent;
-  transition: background-color 140ms ease;
-}
-
-.mw-row {
-  cursor: pointer;
-}
-
-.mw-row:hover,
-.mw-row-selected {
-  background-color: #fafafa;
-}
-
-.mw-row:focus-visible {
-  outline: 2px solid #bfdbfe;
-  outline-offset: -2px;
-  border-radius: 4px;
-}
-
-.mw-row-dragging {
-  background-color: #ffffff;
-  border-bottom-color: transparent;
-  border-radius: 8px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
-}
-
-.mw-grip {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #d1d5db;
-  opacity: 0;
-  cursor: grab;
-  transition: opacity 140ms ease;
-}
-
-.mw-row:hover .mw-grip {
-  opacity: 1;
-}
-
-.mw-check {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  border: 1.5px solid #c3c8cf;
-  border-radius: 50%;
-  color: transparent;
-  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
-}
-
-.mw-check:hover {
-  border-color: #3b82f6;
-  color: #c3c8cf;
-}
-
-.mw-check-done {
-  background-color: #3b82f6;
-  border-color: #3b82f6;
-  color: #ffffff;
-}
-
-.mw-title {
-  font-size: 13.5px;
-  color: #111827;
-  line-height: 1.4;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  transition: color 200ms ease;
-}
-
-.mw-row-done .mw-title {
-  color: #9ca3af;
-  text-decoration: line-through;
-}
-
-.mw-meta {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.mw-chip {
-  font-size: 11px;
-  color: #6b7280;
-  padding: 1px 7px;
-  border: 1px solid #f3f4f6;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-
-.mw-chip-overdue {
-  color: #dc2626;
-  border-color: #fee2e2;
-  background-color: #fef2f2;
-}
-
-.mw-chip-parent {
-  color: #9ca3af;
-}
-
-/* ── Composer ── */
-
-.mw-composer-input {
-  font-size: 13.5px;
-  color: #111827;
-  border: none;
-  outline: none;
-  background: transparent;
-  width: 100%;
-}
-
-.mw-composer-input::placeholder {
-  color: #c3c8cf;
-}
-
-.mw-add-row {
-  color: #9ca3af;
-  font-size: 13.5px;
-  grid-template-columns: 16px 20px 1fr auto;
-  border-bottom: 1px solid transparent;
-}
-
-.mw-add-row span {
-  grid-column: 3;
-}
-
-.mw-add-row svg {
-  grid-column: 2;
-}
-
-.mw-add-row:hover {
-  color: #374151;
-}
-
-.mw-drop {
-  min-height: 2px;
-}
-
-.mw-drop-over {
-  background-color: #f8fafc;
-  border-radius: 6px;
-}
-
-/* ── Completed group ── */
-
-.mw-completed-head {
-  width: 100%;
-  cursor: pointer;
-}
-
-.mw-caret {
-  color: #9ca3af;
-  transition: transform 160ms ease;
-}
-
-.mw-caret-open {
-  transform: rotate(90deg);
-}
-
-/* ── Chrome ── */
-
-.mw-chrome-btn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 30px;
-  padding: 0 10px;
-  font-size: 13px;
-  color: #374151;
-  background-color: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 6px;
-  transition: background-color 140ms ease;
-}
-
-.mw-chrome-btn:hover {
-  background-color: #f9fafb;
-}
-
-.mw-filter-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
-  font-size: 10px;
-  color: #ffffff;
-  background-color: #3b82f6;
-  border-radius: 999px;
-}
-
-.mw-popover {
-  position: absolute;
-  right: 0;
-  z-index: 50;
-  margin-top: 4px;
-  width: 260px;
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  background-color: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-}
-
-.mw-popover-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.mw-checkline {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: #374151;
-}
 
 .mw-quiet-btn {
   font-size: 12px;
@@ -796,6 +486,101 @@
   padding: 3px 10px;
   border-radius: 5px;
 }
+
+/* ── The event / project picker ──
+   A search box, not a dropdown: there are more events and subprojects than a
+   <select> can be scanned for, and the name is the one thing you always know. */
+
+.mw-picker {
+  flex: 1;
+  min-width: 0;
+}
+
+.mw-picker-value {
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+  color: #111827;
+  padding: 1px 0;
+}
+
+.mw-picker-value:hover {
+  color: #1d4ed8;
+}
+
+.mw-picker-empty {
+  color: #c3c8cf;
+}
+
+.mw-picker-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.mw-picker-input {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: #111827;
+  border: none;
+  outline: none;
+  background: transparent;
+}
+
+.mw-picker-input::placeholder {
+  color: #c3c8cf;
+}
+
+.mw-picker-list {
+  max-height: 200px;
+  overflow-y: auto;
+  margin-top: 4px;
+}
+
+.mw-picker-option {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  text-align: left;
+  padding: 6px 6px;
+  border-radius: 5px;
+  transition: background-color 120ms ease;
+}
+
+.mw-picker-option:hover:not(:disabled) {
+  background-color: #f3f4f6;
+}
+
+.mw-picker-option:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.mw-picker-label {
+  font-size: 13px;
+  color: #111827;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mw-picker-hint {
+  font-size: 11px;
+  color: #9ca3af;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mw-picker-none {
+  font-size: 12px;
+  color: #9ca3af;
+  padding: 10px 6px 4px;
+}
+
 
 /* ── Detail drawer ── */
 
@@ -838,11 +623,8 @@
   .mw-drawer-scrim {
     animation: none;
   }
-  .mw-row,
-  .mw-check,
-  .mw-title,
-  .mw-grip,
-  .mw-caret {
+  .mw-picker-option,
+  .mw-picker-value {
     transition: none;
   }
 }
@@ -917,3 +699,753 @@
 .mw-open-parent:hover {
   text-decoration: underline;
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Marketing requests on an event or project page.
+
+   A list, not a card grid. Each row is one horizontal line — number, title,
+   status, date — because the question being answered is "what has been asked
+   for and where has it got to", which is scanned, not read.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.mr-section {
+  margin-top: 34px;
+  padding-top: 22px;
+  border-top: 1px solid #f3f4f6;
+}
+
+.mr-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.mr-head-text {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+/* Matches .section-heading exactly — "Marketing" and "Orientation Tasks" name
+   the same kind of thing and must look it. It was 11px uppercase grey, which
+   made it read as a field label sitting oddly on its own. */
+.mr-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: #111827;
+}
+
+.mr-count {
+  font-size: 11px;
+  color: #d1d5db;
+}
+
+.mr-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mr-primary-btn,
+.mr-ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+  border-radius: 6px;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.mr-primary-btn {
+  color: #ffffff;
+  background-color: #111827;
+  border: 1px solid #111827;
+}
+
+.mr-primary-btn:hover {
+  background-color: #000000;
+}
+
+.mr-ghost-btn {
+  color: #6b7280;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+}
+
+.mr-ghost-btn:hover {
+  color: #111827;
+  background-color: #f9fafb;
+}
+
+/* ── Rows ── */
+
+.mr-list {
+  border-top: 1px solid #f3f4f6;
+}
+
+.mr-row {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid #f3f4f6;
+  transition: background-color 140ms ease;
+}
+
+.mr-row:hover {
+  background-color: #fafafa;
+}
+
+.mr-row-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  padding: 9px 8px 9px 2px;
+}
+
+.mr-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.mr-num {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: #9ca3af;
+  flex-shrink: 0;
+}
+
+.mr-row-title {
+  font-size: 13.5px;
+  color: #111827;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.mr-row:hover .mr-row-title {
+  color: #1d4ed8;
+}
+
+.mr-due {
+  font-size: 11px;
+  color: #9ca3af;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.mr-open {
+  color: #d1d5db;
+  opacity: 0;
+  flex-shrink: 0;
+  transition: opacity 140ms ease;
+}
+
+.mr-row:hover .mr-open {
+  opacity: 1;
+}
+
+.mr-pill {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.mr-unlink {
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+  color: #d1d5db;
+  opacity: 0;
+  transition: opacity 140ms ease, color 140ms ease;
+}
+
+.mr-row:hover .mr-unlink {
+  opacity: 1;
+}
+
+.mr-unlink:hover {
+  color: #ef4444;
+}
+
+/* ── Empty, loading and attach ── */
+
+.mr-empty {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 18px 2px 22px;
+}
+
+.mr-empty-title {
+  font-size: 13px;
+  color: #374151;
+}
+
+.mr-empty-sub {
+  font-size: 12px;
+  color: #9ca3af;
+  margin-top: 2px;
+}
+
+.mr-skeletons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 0;
+}
+
+.mr-skeleton {
+  height: 20px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #f3f4f6 25%, #fafafa 50%, #f3f4f6 75%);
+  background-size: 400% 100%;
+  animation: mr-shimmer 1.4s ease infinite;
+}
+
+.mr-skeleton:nth-child(2) {
+  width: 70%;
+}
+
+@keyframes mr-shimmer {
+  0%   { background-position: 100% 0; }
+  100% { background-position: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mr-skeleton { animation: none; }
+  .mr-row, .mr-open, .mr-unlink, .mr-primary-btn, .mr-ghost-btn { transition: none; }
+}
+
+.mr-attach {
+  margin-bottom: 10px;
+  padding: 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background-color: #fcfcfd;
+}
+
+.mr-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.mr-search-input {
+  flex: 1;
+  font-size: 13px;
+  color: #111827;
+  border: none;
+  outline: none;
+  background: transparent;
+}
+
+.mr-search-input::placeholder {
+  color: #c3c8cf;
+}
+
+.mr-candidates {
+  max-height: 220px;
+  overflow-y: auto;
+  margin-top: 4px;
+}
+
+.mr-candidate {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 4px;
+  text-align: left;
+  border-radius: 5px;
+  transition: background-color 120ms ease;
+}
+
+.mr-candidate:hover {
+  background-color: #f3f4f6;
+}
+
+.mr-cand-title {
+  font-size: 13px;
+  color: #374151;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.mr-hint {
+  font-size: 12px;
+  color: #9ca3af;
+  padding: 10px 4px 4px;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Move-a-subproject dialog.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.mv-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background-color: rgba(17, 24, 39, 0.16);
+  animation: mw-fade-in 140ms ease;
+}
+
+.mv-dialog {
+  position: fixed;
+  z-index: 71;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(460px, calc(100vw - 32px));
+  max-height: min(560px, calc(100vh - 64px));
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.14);
+  animation: mv-rise 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+}
+
+@keyframes mv-rise {
+  from { opacity: 0; transform: translate(-50%, calc(-50% + 8px)); }
+  to   { opacity: 1; transform: translate(-50%, -50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mv-dialog, .mv-scrim { animation: none; }
+  .mv-option { transition: none; }
+}
+
+.mv-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 14px 12px 16px;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.mv-eyebrow {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #9ca3af;
+}
+
+.mv-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #111827;
+  margin-top: 2px;
+  letter-spacing: -0.01em;
+}
+
+.mv-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.mv-search-input {
+  flex: 1;
+  font-size: 13px;
+  color: #111827;
+  border: none;
+  outline: none;
+  background: transparent;
+}
+
+.mv-search-input::placeholder {
+  color: #c3c8cf;
+}
+
+.mv-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px;
+}
+
+.mv-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 6px;
+  text-align: left;
+  transition: background-color 120ms ease;
+}
+
+.mv-option-active {
+  background-color: #f3f4f6;
+}
+
+.mv-option-current {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.mv-icon {
+  color: #9ca3af;
+  flex-shrink: 0;
+}
+
+.mv-option-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.mv-option-label {
+  font-size: 13px;
+  color: #111827;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mv-option-path {
+  font-size: 11px;
+  color: #9ca3af;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mv-here {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #9ca3af;
+  flex-shrink: 0;
+}
+
+.mv-none {
+  font-size: 13px;
+  color: #9ca3af;
+  padding: 20px 12px;
+  text-align: center;
+}
+
+.mv-error {
+  font-size: 12px;
+  color: #b91c1c;
+  background-color: #fef2f2;
+  border-top: 1px solid #fee2e2;
+  padding: 8px 16px;
+}
+
+.mv-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-top: 1px solid #f3f4f6;
+  background-color: #fcfcfd;
+  font-size: 11px;
+  color: #9ca3af;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Detail-page typography.
+
+   Three registers, and nothing between them. The old page mixed a 20px
+   semibold title, a 13px semibold section header and an 11px uppercase
+   section header on one screen, so "Orientation Tasks" and "PRIORITY" read as
+   siblings when one names a whole region and the other names a single field.
+
+     .detail-title    the thing you are looking at. Large, dark, tight.
+     .detail-kicker   what kind of thing it is. A small pill under the title.
+     .section-heading a region of the page or of a list. Sentence case, dark,
+                      medium. The one heading style, used for "Marketing",
+                      "Orientation Tasks" and the groups inside a picker, so a
+                      region header looks the same wherever it appears.
+     .field-label     one field. Uppercase, tracked, grey — deliberately the
+                      only uppercase register, so it can never be mistaken
+                      for a heading.
+
+   Size alone is not the separator; case and colour carry as much of it, which
+   is what keeps the hierarchy legible when a heading happens to be short.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.detail-title {
+  font-size: 26px;
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.022em;
+  color: #0f172a;
+}
+
+/* A pill, not a whisper. As plain tracked grey text it was subtle to the point
+   of being missed entirely — and it answers a question people actually have
+   ("is this a big event or a small one?"), so it needs a shape of its own.
+   Still clearly subordinate to the title: half the size, and it sits in a box
+   rather than competing on weight. */
+.detail-kicker {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #475569;
+  background-color: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 5px;
+  padding: 3px 8px;
+  margin-top: 9px;
+}
+
+.section-heading {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: #111827;
+}
+
+.section-heading-sub {
+  font-size: 12px;
+  color: #9ca3af;
+  margin-top: 2px;
+}
+
+.field-label {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #9ca3af;
+}
+
+/* A region opens with a hairline and generous air above it, so the eye finds
+   the boundary before it reads the heading. */
+.detail-section {
+  margin-top: 34px;
+  padding-top: 22px;
+  border-top: 1px solid #f3f4f6;
+}
+
+/* The quiet way to attach a request by hand: at the point of use, not beside
+   the primary action. */
+.mr-attach-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #9ca3af;
+  transition: color 140ms ease;
+}
+
+.mr-attach-link:hover {
+  color: #1d4ed8;
+}
+
+.mr-attach-row {
+  margin-top: 0;
+  padding: 9px 2px;
+}
+
+/* ── My Work: the "add to an event or project" dropdown ──
+   Anchored under the link in the row, so attaching a task never moves the eye
+   away from the row it belongs to. */
+
+.mw-link-menu {
+  position: absolute;
+  z-index: 50;
+  top: 100%;
+  left: 0;
+  margin-top: 4px;
+  width: 300px;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.mw-link-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.mw-link-input {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: #111827;
+  border: none;
+  outline: none;
+  background: transparent;
+}
+
+.mw-link-input::placeholder {
+  color: #c3c8cf;
+}
+
+.mw-link-list {
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+/* ── Group headings ──
+   The label does its work through tracking, weight and a rule that runs to the
+   edge -- not through size. A 15px heading inside a 300px menu shouts over the
+   options it is introducing, which are the things you actually came to read.
+   Sticky, so the group stays named while you scroll a long list, with a solid
+   backing so options cannot show through it. */
+.mw-link-section + .mw-link-section {
+  margin-top: 6px;
+}
+
+.mw-link-group {
+  position: sticky;
+  top: -4px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 9px 6px;
+  background-color: #ffffff;
+}
+
+.mw-link-group-text {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #475569;
+  white-space: nowrap;
+}
+
+.mw-link-count {
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #94a3b8;
+  background-color: #f1f5f9;
+  border-radius: 999px;
+  padding: 1px 6px;
+  line-height: 1.5;
+}
+
+/* Fades rather than stopping dead, so the eye reads it as a boundary and not
+   as another border competing with the menu's own. */
+.mw-link-rule {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, #e2e8f0, rgba(226, 232, 240, 0));
+}
+
+/* ── Options ──
+   Icon, name, and a return glyph that only appears under the cursor. The icon
+   is what turns a wall of names into a scannable list: kind is legible before
+   the text is read. */
+.mw-link-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 32px;
+  text-align: left;
+  padding: 6px 9px;
+  border-radius: 7px;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.mw-link-option:hover {
+  background-color: #f1f5f9;
+}
+
+.mw-link-icon {
+  flex-shrink: 0;
+  color: #cbd5e1;
+  transition: color 120ms ease;
+}
+
+.mw-link-option:hover .mw-link-icon {
+  color: #64748b;
+}
+
+.mw-link-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 450;
+  color: #1e293b;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mw-link-option:hover .mw-link-label {
+  color: #0f172a;
+}
+
+.mw-link-hint {
+  font-size: 11px;
+  color: #94a3b8;
+  flex-shrink: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Present only on hover: it tells you Enter will take this one without
+   printing a keyboard hint on all fourteen rows at rest. */
+.mw-link-enter {
+  flex-shrink: 0;
+  font-size: 11px;
+  line-height: 1;
+  color: #94a3b8;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.mw-link-option:hover .mw-link-enter {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mw-link-option,
+  .mw-link-icon,
+  .mw-link-enter {
+    transition: none;
+  }
+}
+
+.mw-link-none {
+  font-size: 12px;
+  color: #9ca3af;
+  padding: 12px 8px;
+}
+

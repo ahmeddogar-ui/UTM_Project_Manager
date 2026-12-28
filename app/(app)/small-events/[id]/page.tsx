@@ -6,6 +6,7 @@ import { DrivePickerButton } from '@/components/DrivePickerButton';
 import { StatusSelector } from '@/components/shared/StatusSelector';
 import { AccessSection } from '@/components/shared/AccessSection';
 import { DeleteEntityDialog } from '@/components/shared/DeleteEntityDialog';
+import { MarketingRequests } from '@/components/shared/MarketingRequests';
 import { AvatarInitials } from '@/components/shared/Avatar';
 import { NewTaskDrawer } from '@/components/shared/NewTaskDrawer';
 import { TasksTable, NormalizedTask, ddmmyyyyToISO } from '@/components/shared/TasksTable';
@@ -141,18 +142,18 @@ export default function SmallEventDetailPage() {
                 onBlur={saveName}
                 onKeyDown={e => e.key === 'Enter' && saveName()}
                 autoFocus
-                className="page-title mb-0.5 w-full focus:outline-none"
+                className="detail-title mb-0.5 w-full focus:outline-none"
                 style={{ border: 'none', borderBottom: '2px solid #e5e7eb', borderRadius: 0, padding: 0, background: 'transparent' }}
               />
             ) : (
               <h1
-                className="page-title mb-0.5 cursor-pointer hover:opacity-70 transition-opacity"
+                className="detail-title mb-0.5 cursor-pointer hover:opacity-70 transition-opacity"
                 onClick={() => { setNameValue(event.name); setEditingName(true); }}
               >
                 {event.name || 'Untitled Event'}
               </h1>
             )}
-            <p className="page-subtitle mb-6">Small Event</p>
+            <p className="detail-kicker mb-7">Small Event</p>
           </div>
           {/* Deleting is an editor's right now, not an owner's — see
               20260811000001. Editing this event and destroying it stopped being
@@ -166,7 +167,7 @@ export default function SmallEventDetailPage() {
 
         <div className="flex flex-wrap items-start gap-8 mb-8 pb-6" style={{ borderBottom: '1px solid #f3f4f6' }}>
           <div>
-            <div className="section-label mb-1.5">Priority</div>
+            <div className="field-label mb-1.5">Priority</div>
             <select
               value={event.priority}
               onChange={e => updateSmallEvent(eventId, { priority: e.target.value as Priority })}
@@ -186,11 +187,11 @@ export default function SmallEventDetailPage() {
             />
           </div>
           <div>
-            <div className="section-label mb-1.5">Status</div>
+            <div className="field-label mb-1.5">Status</div>
             <StatusSelector status={event.status} onChange={s => updateSmallEvent(eventId, { status: s })} />
           </div>
           <div>
-            <div className="section-label mb-1.5">Start</div>
+            <div className="field-label mb-1.5">Start</div>
             <input
               type="date"
               value={dateToInput(event.startDate)}
@@ -199,7 +200,7 @@ export default function SmallEventDetailPage() {
             />
           </div>
           <div>
-            <div className="section-label mb-1.5">Start Time</div>
+            <div className="field-label mb-1.5">Start Time</div>
             <input
               type="time"
               value={event.startTime ?? ''}
@@ -208,7 +209,7 @@ export default function SmallEventDetailPage() {
             />
           </div>
           <div>
-            <div className="section-label mb-1.5">End</div>
+            <div className="field-label mb-1.5">End</div>
             <input
               type="date"
               value={dateToInput(event.endDate)}
@@ -217,7 +218,7 @@ export default function SmallEventDetailPage() {
             />
           </div>
           <div>
-            <div className="section-label mb-1.5">End Time</div>
+            <div className="field-label mb-1.5">End Time</div>
             <input
               type="time"
               value={event.endTime ?? ''}
@@ -226,7 +227,7 @@ export default function SmallEventDetailPage() {
             />
           </div>
           <div>
-            <div className="section-label mb-1.5">Resources</div>
+            <div className="field-label mb-1.5">Resources</div>
             <div className="flex flex-wrap items-center gap-2">
               {eventResources.map(r => (
                 <div key={r.id} className="flex items-center gap-1 group">
@@ -292,7 +293,7 @@ export default function SmallEventDetailPage() {
         </div>
 
         <div className="flex items-center justify-between mb-3">
-          <h2 style={{ fontSize: 13, fontWeight: 600, color: '#111827' }}>
+          <h2 className="section-heading">
             {event.name ? `${event.name} Tasks` : 'Tasks'}
           </h2>
           <button
@@ -324,6 +325,8 @@ export default function SmallEventDetailPage() {
           }}
           onDueDateChange={(task, dueDate) => updateTaskDueDate(task.id, dueDate)}
         />
+
+        <MarketingRequests entityType="small_event" entityId={eventId} canManage={canManageResources} />
       </div>
 
       {confirmingDelete && (

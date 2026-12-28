@@ -7,7 +7,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
  * with two different spellings (`.single()` vs `.maybeSingle()`) and the same
  * bug in both: `.eq('email', user.email)` is case-sensitive in Postgres, while
  * Google always returns the address lowercased. A row stored as
- * "Caroline@utmsu.ca" therefore matched nothing and its owner was sent to
+ * "Alex@utmsu.ca" therefore matched nothing and its owner was sent to
  * /access-denied with no explanation.
  *
  * The lookup is one function now precisely because it has to be fixed in both

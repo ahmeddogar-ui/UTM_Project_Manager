@@ -1,16 +1,24 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { X, Trash2, CalendarDays, AlignLeft, FolderOpen, ExternalLink } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { X, Trash2, CalendarDays, AlignLeft, FolderOpen, ExternalLink, Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { MyTask, toDateInput } from './types';
 
 export interface ParentOption {
   key: string;
   label: string;
-  kind: 'event' | 'project';
+  kind: 'event' | 'project' | 'subproject';
   eventType?: 'big' | 'small';
   id: string;
+  /** Subprojects only: the project they belong to. A task inside a subproject
+   *  carries both ids, and both policies read both. */
+  rootProjectId?: string;
+  /** Rendered under the name so two subprojects with the same name are told
+   *  apart by where they live. */
+  hint?: string;
+  /** Nesting level, for indentation. 0 is a project. */
+  depth?: number;
 }
 
 interface TaskDetailDrawerProps {
@@ -42,12 +50,16 @@ export function TaskDetailDrawer({
   const [title, setTitle] = useState('');
   const [notes, setNotes] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerQuery, setPickerQuery] = useState('');
   const titleRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     setTitle(task?.title ?? '');
     setNotes(task?.notes ?? '');
     setConfirmDelete(false);
+    setPickerOpen(false);
+    setPickerQuery('');
   }, [task]);
 
   useEffect(() => {
@@ -56,6 +68,16 @@ export function TaskDetailDrawer({
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [task, onClose]);
+
+  // Matches on the name and on the hint, so "Frosh" finds a subproject whose
+  // own name says nothing but whose project does.
+  const matches = useMemo(() => {
+    const q = pickerQuery.trim().toLowerCase();
+    if (!q) return parentOptions.slice(0, 50);
+    return parentOptions
+      .filter(o => o.label.toLowerCase().includes(q) || (o.hint ?? '').toLowerCase().includes(q))
+      .slice(0, 50);
+  }, [parentOptions, pickerQuery]);
 
   if (!task) return null;
 
@@ -72,12 +94,6 @@ export function TaskDetailDrawer({
   const currentParentKey = task.parentKind === 'personal'
     ? ''
     : `${task.parentKind}:${task.parentId}`;
-
-  // The task may live somewhere the picker cannot offer -- inside a subproject,
-  // or on an event this person can see but not write to. Showing "Personal" in
-  // that case would be a lie one careless click away from detaching the task,
-  // so the real parent is added as a disabled entry instead.
-  const parentIsOffered = parentOptions.some(o => o.key === currentParentKey);
 
   return (
     <>
@@ -158,35 +174,74 @@ export function TaskDetailDrawer({
             )}
           </label>
 
-          {/* Attaching a private task to something real, and the way back. This
-              is the only control here that changes who else can see the task,
-              so it says so rather than being a bare dropdown. */}
-          <label className="mw-field">
+          {/* Attaching a private task to something real. A search box rather
+              than a dropdown: an active union has more events and subprojects
+              than anyone can scan in a <select>, and the name you are looking
+              for is the one thing you always know.
+
+              Attaching is one-way on purpose -- detaching a task that lives on
+              an event would take it out of everyone else's view of that event,
+              which is not something a picker should do quietly. */}
+          <div className="mw-field">
             <FolderOpen className="w-4 h-4 mw-field-icon" />
-            <select
-              value={currentParentKey}
-              onChange={e => {
-                const key = e.target.value;
-                onMove(task.id, key ? parentOptions.find(o => o.key === key) ?? null : null);
-              }}
-              className="mw-field-input"
-              aria-label="Event or project"
-            >
-              {/* Selectable only while the task is still personal. Detaching a
-                  task that lives on an event would take it out of everyone
-                  else's view of that event, which is not something a dropdown
-                  should do quietly. */}
-              <option value="" disabled={task.parentKind !== 'personal'}>
-                Personal — only you can see this
-              </option>
-              {!parentIsOffered && currentParentKey && (
-                <option value={currentParentKey} disabled>{task.parentName}</option>
+            <div className="mw-picker">
+              {!pickerOpen ? (
+                <button
+                  type="button"
+                  onClick={() => { setPickerOpen(true); setPickerQuery(''); }}
+                  className={`mw-picker-value${task.parentKind === 'personal' ? ' mw-picker-empty' : ''}`}
+                >
+                  {task.parentKind === 'personal'
+                    ? 'Personal — add to an event or project'
+                    : task.parentName}
+                </button>
+              ) : (
+                <>
+                  <div className="mw-picker-search">
+                    <Search className="w-3.5 h-3.5" style={{ color: '#9ca3af' }} />
+                    <input
+                      autoFocus
+                      value={pickerQuery}
+                      onChange={e => setPickerQuery(e.target.value)}
+                      onKeyDown={e => {
+                        if (e.key === 'Escape') { e.preventDefault(); setPickerOpen(false); }
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          const first = matches[0];
+                          if (first) { onMove(task.id, first); setPickerOpen(false); }
+                        }
+                      }}
+                      placeholder="Search events, projects, subprojects"
+                      aria-label="Search for an event or project"
+                      className="mw-picker-input"
+                    />
+                  </div>
+                  <div className="mw-picker-list">
+                    {matches.length === 0 ? (
+                      <p className="mw-picker-none">
+                        {parentOptions.length === 0
+                          ? 'There is nothing you can add a task to.'
+                          : 'Nothing matches that.'}
+                      </p>
+                    ) : (
+                      matches.map(o => (
+                        <button
+                          key={o.key}
+                          type="button"
+                          disabled={o.key === currentParentKey}
+                          onClick={() => { onMove(task.id, o); setPickerOpen(false); }}
+                          className="mw-picker-option"
+                        >
+                          <span className="mw-picker-label">{o.label}</span>
+                          {o.hint && <span className="mw-picker-hint">{o.hint}</span>}
+                        </button>
+                      ))
+                    )}
+                  </div>
+                </>
               )}
-              {parentOptions.map(o => (
-                <option key={o.key} value={o.key}>{o.label}</option>
-              ))}
-            </select>
-          </label>
+            </div>
+          </div>
 
           {task.parentUrl && (
             <button

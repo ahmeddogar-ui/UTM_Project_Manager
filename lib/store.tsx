@@ -197,7 +197,7 @@ export type GroupAccess = 'none' | 'collaborator' | 'owner';
 /** A person holding access, carried as id + name rather than name alone.
  *
  *  This used to be a bare display name, and that was BUG-004: two people can
- *  share a name (production has two "Caroline Gombalova"), so a name does not
+ *  share a name (production has two "Alex Example"), so a name does not
  *  identify anyone. Every consequence followed from that single choice --
  *  the second same-named person could not be granted access at all, and
  *  removing one of them removed both.
@@ -299,6 +299,11 @@ export interface ProjectVisibility {
  *  Deletes undo by restoring their batch; quick edits undo by re-applying the
  *  value the field held a moment ago. One slot -- a newer action replaces the
  *  previous one, matching how Gmail and Linear behave. */
+/** How many undo toasts can be on screen at once. Beyond this the oldest is
+ *  dropped: a column tall enough to cover the list it describes stops being a
+ *  safety net and becomes an obstruction. */
+export const MAX_PENDING_UNDOS = 4;
+
 export interface PendingUndo {
   id: string;
   label: string;
@@ -335,7 +340,9 @@ interface AppState {
   projectItems: ProjectItem[];
   projectResources: ProjectResource[];
   projectVisibility: ProjectVisibility[];
-  pendingUndo: PendingUndo | null;
+  /** Newest last. Several rapid edits each get their own toast rather than
+   *  overwriting one another. */
+  pendingUndos: PendingUndo[];
   /** Set when a write was refused, so the UI can say so instead of pretending
    *  it worked. See the note on `settleWrite`. */
   writeError: string | null;
@@ -345,7 +352,8 @@ interface AppState {
 }
 
 interface AppContextType extends AppState {
-  dismissUndo: () => void;
+  /** Dismiss one toast by id, or all of them when called with nothing. */
+  dismissUndo: (id?: string) => void;
   dismissWriteError: () => void;
   restoreDeletedBatch: (batch: string) => Promise<{ error?: string }>;
   purgeDeletedBatch: (batch: string) => Promise<{ error?: string }>;
@@ -415,6 +423,14 @@ interface AppContextType extends AppState {
   createProjectItem: (data: { rootProjectId: string; parentItemId: string | null; itemType: 'task' | 'subproject'; name: string; owners: string[]; ownerIds?: string[]; ownerGroupIds?: string[]; collaborators?: AccessPerson[]; collaboratorGroupIds?: string[]; dueDate: string | null; status: Status; description: string; currentMilestone?: string; priority?: Priority }) => Promise<string>;
   updateProjectItem: (id: string, updates: Partial<ProjectItem> & { ownerIds?: string[] }) => void;
   deleteProjectItem: (id: string) => Promise<{ error?: string }>;
+  /** Re-parent a subproject. `newParentItemId` null puts it at the top level of
+   *  `newRootProjectId` (or of the project it is already in). Moves the whole
+   *  subtree with it. */
+  moveProjectItem: (
+    itemId: string,
+    newParentItemId: string | null,
+    newRootProjectId?: string | null,
+  ) => Promise<{ error?: string }>;
   /** A subproject's collaborators — the twin of updateProjectIndividuals. */
   updateProjectItemIndividuals: (itemId: string, individuals: AccessPerson[]) => Promise<{ error?: string }>;
   /** Attach, re-role or detach one group on a subproject. */
@@ -425,6 +441,10 @@ interface AppContextType extends AppState {
   deleteProjectResource: (id: string) => Promise<void>;
   updateProjectIndividuals: (projectId: string, individuals: AccessPerson[]) => void;
   getVisibleProjectIds: () => string[];
+  /** Re-read everything through RLS, now. The 2-minute poll is the general
+   *  freshness mechanism; this is for the moments where staleness is visible
+   *  and costly — a picker listing things that have since been deleted. */
+  refreshAll: () => Promise<void>;
 }
 
 const AppContext = createContext<AppContextType | null>(null);
@@ -575,7 +595,7 @@ interface AccessRow {
  * Keyed on id throughout, never on display name. The old code filtered the
  * collaborator list with `i.name !== creatorName`, which silently dropped a
  * genuine collaborator who happened to share the creator's display name — the
- * BUG-004 pattern, and production has two people named "Caroline Gombalova".
+ * BUG-004 pattern, and production has two people named "Alex Example".
  *
  * Anyone with no resolvable person_id is dropped here rather than sent: the
  * column is NOT NULL as of 20260720000006, so the insert would fail — and these
@@ -643,7 +663,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     projectItems: [],
     projectResources: [],
     projectVisibility: [],
-    pendingUndo: null,
+    pendingUndos: [],
     writeError: null,
     myTaskOrder: {},
   });
@@ -1378,6 +1398,88 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return {};
   };
 
+  // -- Moving a subproject --------------------------------------------------
+  // Re-parenting is one RPC rather than a client-side cascade: the item, its
+  // root project and every descendant's root project have to move together or
+  // not at all, and move_project_item() does that in one transaction with the
+  // permission and cycle checks alongside it.
+  //
+  // The optimistic update mirrors only what the caller can see change -- the
+  // dragged item and its subtree -- and is rolled back wholesale on refusal,
+  // because a half-applied tree is worse than a stale one.
+  const moveProjectItem = async (
+    itemId: string,
+    newParentItemId: string | null,
+    newRootProjectId?: string | null,
+  ): Promise<{ error?: string }> => {
+    const previous = state.projectItems;
+    const item = previous.find(i => i.id === itemId);
+    if (!item) return { error: 'That subproject is gone.' };
+
+    const targetRoot = newParentItemId
+      ? previous.find(i => i.id === newParentItemId)?.rootProjectId ?? item.rootProjectId
+      : (newRootProjectId ?? item.rootProjectId);
+
+    // Refuse locally what the database would refuse anyway, so the obvious
+    // mistake produces a sentence rather than a round trip and a toast.
+    if (newParentItemId === itemId) return { error: 'A subproject cannot go inside itself.' };
+    if (newParentItemId) {
+      const ancestors = projectItemLineage(newParentItemId).map(i => i.id);
+      if (ancestors.includes(itemId)) {
+        return { error: 'A subproject cannot go inside one of its own subprojects.' };
+      }
+    }
+
+    const descendants = new Set<string>();
+    const collect = (parentId: string) => {
+      for (const child of previous) {
+        if (child.parentItemId === parentId && !descendants.has(child.id)) {
+          descendants.add(child.id);
+          collect(child.id);
+        }
+      }
+    };
+    collect(itemId);
+
+    setState(s => ({
+      ...s,
+      projectItems: s.projectItems.map(i => {
+        if (i.id === itemId) return { ...i, parentItemId: newParentItemId, rootProjectId: targetRoot };
+        if (descendants.has(i.id)) return { ...i, rootProjectId: targetRoot };
+        return i;
+      }),
+    }));
+
+    const { error } = await supabase.rpc('move_project_item', {
+      p_item_id: itemId,
+      p_new_parent_item_id: newParentItemId,
+      p_new_root_project_id: newRootProjectId ?? null,
+    });
+
+    if (error) {
+      setState(s => ({ ...s, projectItems: previous }));
+      // The function raises with a sentence written for a person; anything
+      // else is a genuine fault and should not be shown raw.
+      const message = error.message?.includes('permission') || error.message?.includes('cannot')
+        ? error.message
+        : 'Could not move that subproject.';
+      setState(s => ({ ...s, writeError: message }));
+      return { error: message };
+    }
+
+    broadcastMutation();
+    registerUndo('Subproject moved', async () => {
+      const back = await supabase.rpc('move_project_item', {
+        p_item_id: itemId,
+        p_new_parent_item_id: item.parentItemId,
+        p_new_root_project_id: item.rootProjectId,
+      });
+      if (back.error) setState(s => ({ ...s, writeError: 'Could not move it back.' }));
+      else setState(s => ({ ...s, projectItems: previous }));
+    });
+    return {};
+  };
+
   // -- My Work ordering ---------------------------------------------------
   // Private per person: the same task sits in one person's list and in its
   // event's table, and dragging it here must not reshuffle that table for
@@ -1797,7 +1899,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
     if (removed.length > 0) {
       // Delete by person_id. `.in('person_name', …)` was the destructive form:
-      // it matched every row whose name collided, so removing one Caroline
+      // it matched every row whose name collided, so removing one of them
       // removed both.
       //
       // Legacy rows without a person_id are deleted in a separate statement
@@ -2182,11 +2284,26 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // reversible from the toast -- deletes have the recently-deleted page as a
   // longer-lived backstop, and quick edits are the case where "I just did that
   // by accident" is the entire need.
+  // Ids come from a counter, not from Date.now(). Two edits inside the same
+  // millisecond -- which is exactly what "changing things rapidly" produces --
+  // would otherwise share an id, and every consumer keys on it: React would
+  // reuse one toast's DOM for another, and their countdowns would collide.
+  const undoSeq = useRef(0);
+
   const registerUndo = (label: string, undo: () => Promise<void>) => {
-    setState(prev => ({ ...prev, pendingUndo: { id: `u-${Date.now()}`, label, undo } }));
+    setState(prev => {
+      const next = [...prev.pendingUndos, { id: `u-${++undoSeq.current}`, label, undo }];
+      // Oldest fall off the end rather than growing without bound. Losing the
+      // oldest is the same outcome as letting it expire, which it was about to
+      // do anyway.
+      return { ...prev, pendingUndos: next.slice(-MAX_PENDING_UNDOS) };
+    });
   };
 
-  const dismissUndo = () => setState(prev => ({ ...prev, pendingUndo: null }));
+  const dismissUndo = (id?: string) => setState(prev => ({
+    ...prev,
+    pendingUndos: id ? prev.pendingUndos.filter(u => u.id !== id) : [],
+  }));
 
   // Deleting is a soft delete: the row keeps its id and is hidden by RLS, so
   // restoring is an update rather than a re-insert and nothing that referenced
@@ -3338,12 +3455,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
       createProjectItem,
       updateProjectItem,
       deleteProjectItem,
+      moveProjectItem,
       updateProjectItemIndividuals,
       setProjectItemGroupAccess,
       addProjectResource,
       deleteProjectResource,
       updateProjectIndividuals,
       getVisibleProjectIds,
+      refreshAll: loadData,
     }}>
       {children}
     </AppContext.Provider>
